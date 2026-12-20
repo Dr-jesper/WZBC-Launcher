@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="PCL.ClubAccountPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:PCL">
+<UserControl x:Class="PCL.ClubAccountPanel" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:PCL">
  <UserControl.Resources>  <Style x:Key="ClubActionButton" TargetType="Button">
    <Setter Property="Foreground" Value="{DynamicResource ColorBrush2}" />
    <Setter Property="Background" Value="{DynamicResource ColorBrushWhite}" />

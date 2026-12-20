@@ -14,7 +14,7 @@ PCL-CE 上游工作流从自己的 GitHub Secrets 读取 `CLIENT_ID` 并注入�
 
 Client ID 保存在本机配置 `ConduitMicrosoftClientId`。此入口用于开发测试；获得社团正式可用的 ID 后，应作为公开应用配置随社团发行物统一提供，避免让普通社员逐个注册应用。更换 ID 后可能需要重新登录旧的微软账户。
 
-社团构建现在也支持根目录 `.env` 的 `PCL_MS_CLIENT_ID` 或 GitHub Secret `CLIENT_ID`，详见 `BUILD.md`。个人本机覆盖配置的优先级高于构建内置值。已审核的应用支持个人 Microsoft 账户；截至 2026-10-03，应用 ID `17d4b212-f29e-4a51-9ef7-71232f89a34c` 的门户 **Allow public client flows** 已启用并保存成功，用户已确认使用真实账户完成微软登录。
+社团构建现在也支持根目录 `.env` 的 `PCL_MS_CLIENT_ID` 或 GitHub Secret `CLIENT_ID`，详见 `BUILD.md`。个人本机覆盖配置的优先级高于构建内置值。已审核的应用支持个人 Microsoft 账户；截至 2026-10-03，应用 ID `<redacted-local-client-id>` 的门户 **Allow public client flows** 已启用并保存成功，用户已确认使用真实账户完成微软登录。
 
 ## 官方参考
 
@@ -23,3 +23,4 @@ Client ID 保存在本机配置 `ConduitMicrosoftClientId`。此入口用于开�
 - [设备代码流程](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-device-code)
 
 MUA Union 与 LittleSkin 使用各自的 Yggdrasil / OAuth 服务，不依赖上述 Microsoft Client ID；可以先在首页独立添加和切换。
+

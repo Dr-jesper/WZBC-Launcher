@@ -8,7 +8,7 @@ dotnet test PCL.Core.Test/PCL.Core.Test.csproj -c Beta -p:Platform=x64 --filter 
 # 仅构建，不生成分发 ZIP
 ./scripts/conduit/Publish.ps1 -BuildOnly -OutputRoot artifacts/check
 # 生成 Windows x64 自包含便携 ZIP 与 SHA-256
-$env:PCL_MS_CLIENT_ID = 'b42a22d0-3ca4-450d-8389-a466092f3ff7'
+$env:PCL_MS_CLIENT_ID = <from .env>
 ./scripts/conduit/Publish.ps1 -OutputRoot artifacts/package
 ```
 
@@ -25,3 +25,10 @@ $env:PCL_MS_CLIENT_ID = 'b42a22d0-3ca4-450d-8389-a466092f3ff7'
 GitHub Actions 保留 BuildOnly 和完整离线测试，仅上传测试报告。公开发行由维护者手动执行：检查源码与测试、核对 ZIP 清单和 SHA-256，再上传到自己仓库的 Release 附件。自动构建不会自动发布。
 
 Microsoft 应用已注册，Minecraft Services 尚未批准，当前 Microsoft 登录不可用。其他账号策略见 [ACCOUNT-ADMISSION.md](ACCOUNT-ADMISSION.md)。
+
+## 本地凭据注入
+
+构建脚本仅解析仓库外的 .env 文本，不执行其中内容，也不会把文件复制到输出包。支持 PCL_MS_CLIENT_ID 与 PCL_CURSEFORGE_API_KEY，兼容 CURSEFORGE_API 别名，进程环境变量优先。建议使用 -EnvFile E:\桌面\ai\.env，日志只报告是否配置，不打印值。
+
+Microsoft 登录由 MicrosoftProvider 完成 entitlement (entitlements/mcstore) 和 Java profile 核验后才建立可启动会话。离线和第三方账户仍按 LaunchAccountPolicy 及实例规则处理。
+

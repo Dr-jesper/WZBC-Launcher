@@ -1,4 +1,4 @@
-﻿using System.Windows;
+using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -195,12 +195,17 @@ public partial class ClubAccountPanel : UserControl
         }
         _editingProvider = provider switch { "microsoft" => "微软正版", "wzbc" => "WZBC Skin", "mua" => "MUA Union", _ => "LittleSkin" };
         ProfileService.IsCreatingProfile = true;
-        if (provider != "microsoft")
+        if (provider is "mua" or "littleskin")
         {
             PageLoginAuth.draggedAuthServer = provider switch { "wzbc" => ClubCatalog.SkinAuth, "mua" => ClubCatalog.MuaAuth, _ => ClubCatalog.LittleSkinAuth };
             PageLoginAuth.draggedAuthServerOAuthSupported = null;
         }
-        ModMain.frmLaunchLeft.RefreshPage(false, provider == "microsoft" ? ModLaunch.McLoginType.Ms : ModLaunch.McLoginType.Auth);
+        ModMain.frmLaunchLeft.RefreshPage(false, provider switch
+        {
+            "microsoft" => ModLaunch.McLoginType.Ms,
+            "offline" => ModLaunch.McLoginType.Legacy,
+            _ => ModLaunch.McLoginType.Auth
+        });
         RefreshAccounts();
     }
     private static bool AuthenticationBusy => ModMain.frmLoginMs?.IsAuthenticating == true

@@ -16,21 +16,12 @@ public class EnvironmentInteropGenerator : IIncrementalGenerator
     {
         var secretProvider = context.CompilationProvider.Select(static (_, _) =>
         {
-            // 判断 PCL_WRITE_SECRET 是否存在并遍历转换环境变量
-            // 打死也不会用 MSBuild Properties 这种非人类设计出来的垃圾
+            // These three values are deliberately distributed with the client.
+            // Never capture unrelated service tokens or private keys from the build environment.
 #pragma warning disable RS1035
-            var envs = Environment.GetEnvironmentVariables();
+            var approved = SHOU.Build.Generation.ClientBuildInputs.Capture();
 #pragma warning restore RS1035
-            var secretPairs = envs.Contains("PCL_WRITE_SECRET") ? (
-                from key in (
-                    from key in envs.Keys.Cast<string>()
-                    where !string.IsNullOrWhiteSpace(key) && key.StartsWith("PCL_") && key != "PCL_WRITE_SECRET"
-                    select key
-                )
-                let value = envs[key]?.ToString()
-                where !string.IsNullOrWhiteSpace(value)
-                select (key.Substring(4), value)
-            ) : [];
+            var secretPairs = approved.Select(pair => (pair.Key, pair.Value));
             return secretPairs;
         });
 

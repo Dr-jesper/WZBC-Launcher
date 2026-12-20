@@ -70,7 +70,7 @@ public partial class PageLoginMs
                 else
                     ExceptionDispatchInfo.Capture(ModLaunch.mcLoginMsLoader.Error).Throw();
             }
-            catch (ThreadInterruptedException ex)
+            catch (ThreadInterruptedException)
             {
                 if (!loginSucceeded && previousProfile is not null) ProfileService.Select(previousProfile);
                 HintService.Hint(Lang.Text("Launch.Account.LoginCancelled"));

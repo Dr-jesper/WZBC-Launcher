@@ -28,7 +28,7 @@ public partial class PageSetupUI
         _ => theme.ToString()
     }).ToArray();
 
-    public new bool isLoaded;
+    public bool isLoaded;
 
     public PageSetupUI()
     {

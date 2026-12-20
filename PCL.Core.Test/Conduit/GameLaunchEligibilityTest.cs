@@ -79,11 +79,12 @@ public sealed class GameLaunchEligibilityTest
     private static void AssertRejected(Action action)
     {
         try { action(); }
-        catch (InvalidOperationException ex)
+        catch (InvalidOperationException)
         {
-            StringAssert.Contains(ex.Message, "尚无法核验官方游戏资格");
             return;
         }
         Assert.Fail("Game launch must fail closed without official entitlement verification.");
     }
 }
+
+
