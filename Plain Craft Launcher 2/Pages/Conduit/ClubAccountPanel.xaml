@@ -81,7 +81,7 @@
              ToolTip="显示全部账户（含离线角色）" />
      <TextBlock x:Name="AccountSummary" FontWeight="SemiBold" VerticalAlignment="Center" />
     </DockPanel>
-    <TextBlock x:Name="EmptyHint" Text="尚无此来源角色，请在下方登录。" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,4" />
+    <TextBlock x:Name="EmptyHint" Text="暂无此来源角色，请在下方登录。" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,4" />
     <Grid x:Name="AccountActions" Margin="0,2,0,0">
      <Grid.ColumnDefinitions>
       <ColumnDefinition />

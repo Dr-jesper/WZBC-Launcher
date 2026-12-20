@@ -36,7 +36,7 @@ public partial class PageLoginMs
     {
         if (!ClubCatalog.MicrosoftApiReady)
         {
-            HintService.Hint("本构建未配置 Microsoft Client ID，无法使用微软正版登录。", HintType.Warning);
+            HintService.Hint("当前构建未配置 Microsoft Client ID，无法使用微软正版登录。", HintType.Warning);
             return;
         }
         if (IsAuthenticating) return;

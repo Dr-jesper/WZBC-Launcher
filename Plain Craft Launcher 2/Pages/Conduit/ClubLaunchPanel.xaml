@@ -126,7 +126,7 @@
      </Image>
      <StackPanel VerticalAlignment="Center">
       <TextBlock Text="{DynamicResource Conduit.Brand.Name}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource ColorBrush2}" />
-      <TextBlock Text="从校园到方块，一起创造我们的世界" Margin="0,4,0,0" TextWrapping="Wrap" />
+      <TextBlock Text="把校园搬进方块里" Margin="0,4,0,0" TextWrapping="Wrap" />
      </StackPanel>
     </DockPanel>
     <WrapPanel Margin="0,14,0,0">
@@ -175,7 +175,7 @@
     </ItemsControl>
     <DockPanel Margin="0,2,8,2">
      <Button x:Name="RefreshButton" DockPanel.Dock="Right" Content="↻ 刷新" Click="Refresh_Click" Style="{StaticResource ClubActionButton}" Padding="10,3" FontSize="11"
-             ToolTip="重新查询服务器状态（每 30 秒自动刷新）" />
+             ToolTip="刷新服务器状态（每 30 秒自动）" />
      <TextBlock x:Name="DestinationHint" FontWeight="SemiBold" Foreground="{DynamicResource ColorBrush2}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
     </DockPanel>
    </StackPanel>

@@ -38,7 +38,7 @@
                                   VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
                                   DeltaMult="0.7">
                 <Grid>
-                    <TextBlock x:Name="EmptyText" Text="暂无可显示的更新记录。"
+                    <TextBlock x:Name="EmptyText" Text="暂无更新记录。"
                                Foreground="{DynamicResource ColorBrushGray1}" Visibility="Collapsed"
                                TextWrapping="Wrap" />
                     <ItemsControl x:Name="HistoryItems">

@@ -133,15 +133,15 @@
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
                         <TextBlock Grid.Row="0" Text="维护" Opacity="0.6" />
-                        <TextBlock Grid.Row="0" Grid.Column="1" Text="Dr-jesper 与 Codex，负责发布与支持。项目未声称获得校方背书。" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="发布与支持：Dr-jesper、Codex（未声称获校方背书）。" />
                         <TextBlock Grid.Row="1" Text="联系" Opacity="0.6" />
                         <TextBlock Grid.Row="1" Grid.Column="1" Text="1175234170@qq.com" />
                         <TextBlock Grid.Row="2" Text="账号" Opacity="0.6" />
-                        <TextBlock Grid.Row="2" Grid.Column="1" Text="Microsoft 正版登录在登录或刷新会话时核验 Minecraft 所有权（游戏权益与 Java 档案）。皮肤站与离线角色可以启动游戏，但不核验 Minecraft 所有权。" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="Microsoft 账号在登录或刷新时核验 Minecraft 所有权（游戏权益与 Java 档案）；皮肤站与离线角色可启动游戏，但不核验 Minecraft 所有权。" />
                         <TextBlock Grid.Row="3" Text="许可" Opacity="0.6" />
-                        <TextBlock Grid.Row="3" Grid.Column="1" Text="启动器界面目录保留 PCL 分发有限许可；其他代码及依赖按各自许可处理，详见随附许可文件。" />
+                        <TextBlock Grid.Row="3" Grid.Column="1" Text="界面目录保留 PCL 有限分发许可，其余代码和依赖按各自许可适用，详见随附许可文件。" />
                         <TextBlock Grid.Row="4" Text="来源" Opacity="0.6" />
-                        <TextBlock Grid.Row="4" Grid.Column="1" Text="基于 SHOU-Launcher（SHOU-PCL）与 PCL-CE 的独立第三方社团启动器；SHOU-PCL 原社团版开发：Moeary / Codex。WZBC 品牌与校园复建素材来自温州商学院 Minecraft 社。" />
+                        <TextBlock Grid.Row="4" Grid.Column="1" Text="基于 SHOU-Launcher（SHOU-PCL）与 PCL-CE 的独立第三方社团启动器。SHOU-PCL 原社团版由 Moeary / Codex 开发，WZBC 品牌与校园复建素材来自温州商学院 Minecraft 社。" />
                     </Grid>
                     <TextBlock Text="NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT." FontSize="11" Opacity="0.7" TextWrapping="Wrap" Margin="0,4,0,0" />
                     <TextBlock x:Name="ClubReleaseIdentity" Margin="0,8,0,0" Opacity="0.72" TextWrapping="Wrap" />

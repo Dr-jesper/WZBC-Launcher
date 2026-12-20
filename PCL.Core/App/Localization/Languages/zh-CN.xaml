@@ -3610,8 +3610,8 @@
     <sys:String x:Key="Minecraft.Launch.Login.Microsoft.Stage.MinecraftLogin">Minecraft 服务登录</sys:String>
     <sys:String x:Key="Minecraft.Launch.Login.Microsoft.Stage.Entitlements">游戏权益核验</sys:String>
     <sys:String x:Key="Minecraft.Launch.Login.Microsoft.Stage.JavaProfile">Java 玩家资料获取</sys:String>
-    <sys:String x:Key="Launch.Account.AdmissionHint">启动时按账号类型验证：Microsoft 在登录或刷新时核验游戏权益；皮肤站只验证对应服务的身份，离线角色仅表示本地身份，两者都不核验 Minecraft 所有权。</sys:String>
-    <sys:String x:Key="Minecraft.Launch.Precheck.ClubAccountRequired">此社团服务器需要 Microsoft、WZBC Skin、MUA Union 或 LittleSkin 账户。请选择受支持的账户后重试。</sys:String>
+    <sys:String x:Key="Launch.Account.AdmissionHint">启动时按账号类型校验：Microsoft 登录/刷新时核验游戏权益；皮肤站只验证对应服务身份，离线角色仅为本地身份，这两类都不核验 Minecraft 所有权。</sys:String>
+    <sys:String x:Key="Minecraft.Launch.Precheck.ClubAccountRequired">该社团服需要 Microsoft、WZBC Skin、MUA Union 或 LittleSkin 账号，请换用以上账号后重试。</sys:String>
     <sys:String x:Key="Minecraft.Launch.Precheck.UnsupportedAccount">不支持此账号类型，请重新选择账户。</sys:String>
     <sys:String x:Key="Minecraft.Launch.Precheck.AccountChanged">账号、凭据或启动目标已变化，或本次会话已过期。请重新选择账户并启动。</sys:String>
 </ResourceDictionary>

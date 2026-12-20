@@ -85,17 +85,17 @@ public partial class ClubLaunchPanel : UserControl
         {
             get
             {
-                if (server.Id == "none") return "只启动游戏，不自动进入任何服务器。";
+                if (server.Id == "none") return "只启动游戏，不自动进服。";
                 var lines = new List<string> { $"{server.Name}（{server.Address}）" };
                 if (_state == ServerState.Online)
                 {
                     if (_status!.VersionName is { } version) lines.Add($"版本：{version}");
                     var motd = MotdText.ToPlainText(_status.Motd);
                     if (motd.Length > 0) lines.Add(motd);
-                    if (_status.SampleNames.Count > 0) lines.Add("在线玩家（服务器提供，可能不完整）：" + string.Join("、", _status.SampleNames));
+                    if (_status.SampleNames.Count > 0) lines.Add("在线玩家（服务器返回，可能不全）：" + string.Join("、", _status.SampleNames));
                 }
-                else if (_state == ServerState.Offline) lines.Add("服务器未响应，将在后台自动重试。");
-                lines.Add("服务器状态不代表账户拥有准入资格。");
+                else if (_state == ServerState.Offline) lines.Add("服务器无响应，后台自动重试。");
+                lines.Add("服务器状态不代表账号有准入资格。");
                 return string.Join("\n", lines);
             }
         }
@@ -209,7 +209,7 @@ public partial class ClubLaunchPanel : UserControl
             var modded = known.Where(s => s.ServerId is "modded" or "modded-alt").Select(s => s.OnlinePlayers!.Value).DefaultIfEmpty(0).Max();
             var others = known.Where(s => s.ServerId is not ("modded" or "modded-alt")).Sum(s => s.OnlinePlayers!.Value);
             _SetBadge((modded + others).ToString(), "", OnlineBrush,
-                "各社团服务器在线人数之和；两条模组服线路连接同一服务器，只计一次。");
+                "各服在线人数合计；模组服双线路同服，只算一次。");
             return;
         }
 
@@ -224,7 +224,7 @@ public partial class ClubLaunchPanel : UserControl
                 _SetBadge("…", "", CheckingBrush, "正在读取所选服务器状态。");
                 break;
             default:
-                _SetBadge("离线", "", OfflineBrush, "所选服务器暂时无法连接，将在后台自动重试。");
+                _SetBadge("离线", "", OfflineBrush, "所选服务器暂时连不上，后台自动重试。");
                 break;
         }
     }

@@ -6,7 +6,7 @@
 
 <h1 align="center">WZBC-Launcher</h1>
 
-<p align="center">A Windows launcher for the Wenzhou Business College Minecraft Club (WZBC MC) — install Minecraft, manage accounts and instances, and jump straight into the club servers.</p>
+<p align="center">A Windows launcher for the Wenzhou Business College Minecraft Club (WZBC MC): install the game, manage accounts and instances, and connect straight to the club servers.</p>
 
 <p align="center"><b>NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.</b></p>
 
@@ -24,11 +24,11 @@
 
 ## Features
 
-- **Club hub**: quick links to the club site, joining guide, changelog, skin site, and campus map right on the home screen. Pick a modded server route, the campus rebuild server, or launch standalone; each server card pulls its live icon, player count, ping, and MOTD.
-- **Game & content management**: carries over PCL's version installer along with mod, modpack, resource pack, shader, and dependency management. Download mirror priority is customizable, with optional aria2 support.
-- **Grouped accounts**: supports Microsoft, WZBC Skin, LittleSkin, MUA, and offline profiles. Verified Microsoft accounts and third-party/offline profiles sit in separate groups so ownership verification is never ambiguous.
-- **Themes**: ships with WZBC club purple (#5F1885) alongside two Naiwa themes, all supporting light and dark modes. Your theme choice persists across updates and folder moves.
-- **Quality-of-life extras**: Java certificate trust repair, 3D skin preview for Microsoft accounts, and separate account and cache folders (profiles from other launchers are not read).
+- **Club hub**: the home screen links to the club site, joining guide, changelog, skin site, and campus map. Launch straight into the modded server (two routes), the campus rebuild server, or just the game; server cards show the live icon, player count, ping, and MOTD.
+- **Game & content management**: keeps PCL's download and install features for mods, modpacks, resource packs, shaders, and dependencies; download source priority is adjustable, and aria2 acceleration is optional.
+- **Grouped accounts**: supports Microsoft, WZBC Skin, LittleSkin, MUA, and offline profiles. The list is split into "Verified" and "Third-party / offline" groups, showing which ones verify Minecraft ownership.
+- **Themes**: WZBC purple (#5F1885) by default, plus two Naiwa themes, all with light and dark modes; your choice survives updates and folder moves.
+- **Quality-of-life extras**: Java certificate trust repair and 3D skin previews for Microsoft accounts; accounts and caches live in their own folders, and shared accounts from other launchers are not read.
 
 ## Sign-in methods and ownership
 

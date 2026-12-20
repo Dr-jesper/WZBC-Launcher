@@ -38,8 +38,8 @@ public partial class ClubAccountPanel : UserControl
     }
     private void RefreshAccounts()
     {
-        LoginStatus.Text = _otherBusy ? "正在选择或探测认证服务，请稍候。" : AuthenticationBusy ? "正在验证账户；请先在登录窗口完成或取消授权。"
-            : ProfileService.IsCreatingProfile && _editingProvider != "" ? $"正在添加：{_editingProvider}。可直接点击其他登录方式切换。"
+        LoginStatus.Text = _otherBusy ? "正在检测认证服务，请稍候。" : AuthenticationBusy ? "验证中，请先在登录窗口完成或取消授权。"
+            : ProfileService.IsCreatingProfile && _editingProvider != "" ? $"正在添加 {_editingProvider}，点其他登录方式可直接切换。"
             : "";
         ProfileService.Load();
         var profiles = ProfileService.Profiles.ToArray();
@@ -300,9 +300,9 @@ public partial class ClubAccountPanel : UserControl
 
     private bool CanChangeAccount()
     {
-        if (_otherBusy) { HintService.Hint("正在选择或探测认证服务，请稍候。"); return false; }
+        if (_otherBusy) { HintService.Hint("正在检测认证服务，请稍候。"); return false; }
         if (ModLaunch.isLaunching) { HintService.Hint("游戏正在启动，请稍后切换账户。"); return false; }
-        if (AuthenticationBusy) { HintService.Hint("正在验证账户，请先在登录窗口完成或取消授权。"); return false; }
+        if (AuthenticationBusy) { HintService.Hint("验证中，请先在登录窗口完成或取消授权。"); return false; }
         return true;
     }
 
@@ -318,7 +318,7 @@ public partial class ClubAccountPanel : UserControl
         if (!CanChangeAccount()) return;
         var profile = GetSelectedProfile();
         if (profile is null) return;
-        if (ModMain.MyMsgBox($"从本机移除 {profile.UserName}（{ClubCatalog.AccountSource(profile)}）？之后可以重新登录添加。",
+        if (ModMain.MyMsgBox($"从本机移除 {profile.UserName}（{ClubCatalog.AccountSource(profile)}）？之后还能重新登录。",
                 "移除本机账户", "移除", "取消") != 1) return;
         ClearEditing();
         ModMain.frmLaunchLeft.ClearAllProfiles();
