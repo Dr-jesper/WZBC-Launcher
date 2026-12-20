@@ -78,7 +78,7 @@ internal static class SvgIconParser
                 _ => null
             };
         }
-        catch (Exception)
+        catch (Exception ex)
         {
 #if DEBUG
             var descriptor = name;
@@ -87,6 +87,8 @@ internal static class SvgIconParser
                 descriptor += $" d=\"{(d.Length > 80 ? d[..80] + "..." : d)}\"";
 
             LogWrapper.Debug(ex, "SvgIcon", $"跳过无法解析的 SVG 元素：{descriptor}");
+#else
+            _ = ex;
 #endif
             // 单个图元解析失败时跳过，避免一个不兼容节点导致整个图标不可用。
             return null;
