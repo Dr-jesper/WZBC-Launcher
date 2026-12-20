@@ -8,7 +8,17 @@ namespace PCL.Core.Conduit;
 /// existing local or third-party admission policies.</summary>
 public static class GameLaunchEligibility
 {
-    public static void EnsureCanStartPrecheck(McProfile? profile) { if (profile is null) throw new InvalidOperationException("未选择账号，无法启动游戏。"); if (profile.ProfileType is not (ProfileType.Microsoft or ProfileType.Offline or ProfileType.Authlib or ProfileType.YggdrasilConnect)) throw new InvalidOperationException("不支持的账号类型，无法启动游戏。"); if (profile.AuthenticationInvalidated) throw new InvalidOperationException("账号认证已失效，请重新登录。"); }
+    /// <summary>Runs before authentication. Expiry is deliberately not checked here so the
+    /// login loader can refresh an expired session; <see cref="EnsureCanStart"/> runs after it.</summary>
+    public static void EnsureCanStartPrecheck(McProfile? profile)
+    {
+        if (profile is null)
+            throw new InvalidOperationException("未选择账号，无法启动游戏。");
+        if (profile.ProfileType is not (ProfileType.Microsoft or ProfileType.Offline or ProfileType.Authlib or ProfileType.YggdrasilConnect))
+            throw new InvalidOperationException("不支持的账号类型，无法启动游戏。");
+        if (profile.AuthenticationInvalidated)
+            throw new InvalidOperationException("账号认证已失效，请重新登录。");
+    }
 
     public static void EnsureCanStart(McProfile? profile)
     {

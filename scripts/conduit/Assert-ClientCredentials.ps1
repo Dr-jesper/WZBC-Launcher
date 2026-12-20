@@ -18,7 +18,8 @@ $checks = [ordered]@{}
 foreach ($name in @('MS_CLIENT_ID', 'CURSEFORGE_API_KEY', 'GITHUB_SHA')) {
     $value = [Environment]::GetEnvironmentVariable('PCL_' + $name, 'Process')
     $configured = -not [string]::IsNullOrWhiteSpace($value)
-    $embedded = $configured -and (Test-ByteSequence $assembly ([Text.Encoding]::Unicode.GetBytes($value)) -or Test-ByteSequence $assembly ([Text.Encoding]::UTF8.GetBytes($value)))
+    # C# string literals are stored as UTF-16 in the #US heap.
+    $embedded = $configured -and (Test-ByteSequence $assembly ([Text.Encoding]::Unicode.GetBytes($value)))
     if ($configured -and -not $embedded) {
         throw "Configured $name was not found in the compiled client assembly. Rebuild with fresh compiler state."
     }

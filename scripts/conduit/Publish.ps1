@@ -19,7 +19,9 @@ if (Test-Path $output) {
 $envExplicit = $PSBoundParameters.ContainsKey('EnvFile')
 $envPath = if ([IO.Path]::IsPathRooted($EnvFile)) { $EnvFile } else { Join-Path $repo $EnvFile }
 if ($envExplicit -and -not (Test-Path -LiteralPath $envPath)) { throw "Credential file not found: $envPath" }
-$credentials = if (Test-Path -LiteralPath $envPath) { Read-ConduitBuildCredentials -EnvPath $envPath } else { [pscustomobject]@{ MicrosoftClientId = ''; CurseForgeApiKey = '' } }
+# Always resolve through the shared reader: it ignores a missing default file and
+# still honours process variables such as PCL_MS_CLIENT_ID set by CI.
+$credentials = Read-ConduitBuildCredentials -EnvPath $envPath
 $clientId = $credentials.MicrosoftClientId
 if ($clientId -and -not [guid]::TryParse($clientId, [ref]([guid]::Empty))) {
     throw 'PCL_MS_CLIENT_ID must be an application GUID.'
