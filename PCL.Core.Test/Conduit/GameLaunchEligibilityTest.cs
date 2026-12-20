@@ -18,7 +18,7 @@ public sealed class GameLaunchEligibilityTest
         using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("LaunchPipelineSource")!;
         using var reader = new StreamReader(stream);
         var source = reader.ReadToEnd().Replace("\r\n", "\n");
-        StringAssert.Contains(source, "private static void McLaunchPrecheck()\n    {\n        GameLaunchEligibility.EnsureCanStart(ProfileService.Current);");
+        StringAssert.Contains(source, "private static void McLaunchPrecheck()\n    {\n        GameLaunchEligibility.EnsureCanStartPrecheck(ProfileService.Current);");
         StringAssert.Contains(source, "private static void EnsureLaunchAccount(bool authenticated)\n    {\n        var profile = ProfileService.Current;\n        GameLaunchEligibility.EnsureCanStart(profile);");
         StringAssert.Contains(source, "private static void McLaunchCustom(ModLoader.LoaderTask<int, int> loader)\n    {\n        EnsureLaunchAccount(authenticated: true);");
         StringAssert.Contains(source, "private static void McLaunchRun(ModLoader.LoaderTask<int, Process> loader)\n    {\n        EnsureLaunchAccount(authenticated: true);");
@@ -86,5 +86,6 @@ public sealed class GameLaunchEligibilityTest
         Assert.Fail("Game launch must fail closed without official entitlement verification.");
     }
 }
+
 
 
