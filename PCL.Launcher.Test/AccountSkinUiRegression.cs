@@ -33,7 +33,8 @@ internal static class AccountSkinUiRegression
             var accounts = new ClubAccountPanel();
             Invoke(accounts, "RefreshAccounts");
             var grid = ((StackPanel)accounts.Content).Children.OfType<UniformGrid>().Single();
-            Assert.AreEqual(2, grid.Columns);            Assert.AreEqual(4, grid.Children.OfType<Button>().Count());
+            Assert.AreEqual(2, grid.Columns);
+            CollectionAssert.AreEqual(new[] { "wzbc", "microsoft", "littleskin", "mua" }, grid.Children.OfType<Button>().Select(b => (string)b.Tag).ToArray());
 
             Config.Launch.SkinPreview3D = false;
             var skinPage = new PageLoginProfileSkin();
@@ -105,6 +106,7 @@ internal static class AccountSkinUiRegression
     private static void Invoke(object target, string method)
         => target.GetType().GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(target, null);
 }
+
 
 
 
