@@ -9,22 +9,17 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+$buildEnvironment = Join-Path $PSScriptRoot 'BuildEnvironment.ps1'
+. $buildEnvironment
 $output = Join-Path (Join-Path $repo $OutputRoot) "win-$($Architecture.ToLowerInvariant())"
 if (Test-Path $output) {
     throw "Output already exists: $output. Move it aside before publishing again."
 }
 # Only the public Microsoft app identifier is supported here. Never evaluate .env as code.
-$clientId = $env:PCL_MS_CLIENT_ID
-$envPath = Join-Path $repo $EnvFile
-if (Test-Path -LiteralPath $envPath) {
-    foreach ($line in Get-Content -LiteralPath $envPath) {
-        if ([string]::IsNullOrWhiteSpace($line) -or $line.TrimStart().StartsWith('#')) { continue }
-        if ($line -notmatch '^\s*PCL_MS_CLIENT_ID\s*=\s*([^\s]*)\s*$') {
-            throw '.env supports only an unquoted PCL_MS_CLIENT_ID=value assignment.'
-        }
-        if (-not $clientId) { $clientId = $Matches[1] }
-    }
-}
+$envPath = if ([IO.Path]::IsPathRooted($EnvFile)) { $EnvFile } else { Join-Path $repo $EnvFile }
+if (-not (Test-Path -LiteralPath $envPath)) { throw "Credential file not found: $envPath" }
+$credentials = Read-ConduitBuildCredentials -EnvPath $envPath
+$clientId = $credentials.MicrosoftClientId
 if ($clientId -and -not [guid]::TryParse($clientId, [ref]([guid]::Empty))) {
     throw 'PCL_MS_CLIENT_ID must be an application GUID.'
 }
@@ -36,6 +31,7 @@ try {
     Get-ChildItem Env:PCL_* | ForEach-Object { [Environment]::SetEnvironmentVariable($_.Name, $null, 'Process') }
     $env:PCL_WRITE_SECRET = '1'
     $env:PCL_MS_CLIENT_ID = $clientId
+    $env:PCL_CURSEFORGE_API_KEY = $credentials.CurseForgeApiKey
     $env:PCL_GITHUB_SHA = git rev-parse HEAD
     if ($LASTEXITCODE -ne 0) { throw 'Cannot resolve source commit.' }
     # Force regeneration when .env changes; compiler servers can retain stale environment values.
@@ -43,6 +39,7 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "dotnet clean failed: $LASTEXITCODE" }
     & $Dotnet publish 'Plain Craft Launcher 2/Plain Craft Launcher 2.csproj' -c $Configuration "-p:Platform=$Architecture" -p:UseSharedCompilation=false --self-contained true -o $output
     if ($LASTEXITCODE -ne 0) { throw "dotnet publish failed: $LASTEXITCODE" }
+    & (Join-Path $PSScriptRoot 'Assert-ClientCredentials.ps1') -AssemblyPath (Join-Path $output 'Plain Craft Launcher 2.dll') | Out-Null
     $name = "WZBC-Launcher-win-$($Architecture.ToLowerInvariant())"
     Move-Item -LiteralPath (Join-Path $output 'Plain Craft Launcher 2.exe') -Destination (Join-Path $output "$name.exe")
     Copy-Item -LiteralPath (Join-Path $repo 'LICENSE') -Destination $output
@@ -62,7 +59,7 @@ try {
     $releaseSource = Get-Content -LiteralPath (Join-Path $repo 'PCL.Core/Conduit/ClubRelease.cs') -Raw
     $codename = [regex]::Match($releaseSource, 'CurrentCodename = "([^"]+)"').Groups[1].Value
     $version = $metadata.version.base + $(if ($metadata.version.suffix) { '-' + $metadata.version.suffix })
-    "Version: $version`nCodename (SHOU-PCL baseline): $codename`nSource commit: $commit`nSource state: $sourceState`nSDK: $sdk`nConfiguration: $Configuration`nRuntime: win-$($Architecture.ToLowerInvariant())`nSelf-contained: true`nMicrosoft public Client ID configured: $appConfigured`nOther service credentials: not embedded" | Set-Content (Join-Path $output 'BUILD-INFO.txt') -Encoding utf8
+    "Version: $version`nCodename (SHOU-PCL baseline): $codename`nSource commit: $commit`nSource state: $sourceState`nSDK: $sdk`nConfiguration: $Configuration`nRuntime: win-$($Architecture.ToLowerInvariant())`nSelf-contained: true`nMicrosoft public Client ID configured: $appConfigured`nCurseForge API key embedding verified: $true`nCredential values are never printed" | Set-Content (Join-Path $output 'BUILD-INFO.txt') -Encoding utf8
     if ($BuildOnly) {
         Write-Host "Build verified; no distribution archive created: $output"
         return

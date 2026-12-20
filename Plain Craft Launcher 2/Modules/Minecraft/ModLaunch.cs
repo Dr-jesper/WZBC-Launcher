@@ -30,7 +30,7 @@ public static class ModLaunch
 
     private static void McLaunchPrecheck()
     {
-        GameLaunchEligibility.EnsureCanStart(ProfileService.Current);
+        GameLaunchEligibility.EnsureCanStartPrecheck(ProfileService.Current);
         if (Config.Debug.AddRandomDelay)
             Thread.Sleep(RandomUtils.NextInt(100, 2000));
         // 检查路径
@@ -2879,3 +2879,4 @@ public static class ModLaunch
 
     #endregion
 }
+
