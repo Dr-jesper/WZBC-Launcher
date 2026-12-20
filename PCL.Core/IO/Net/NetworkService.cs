@@ -77,7 +77,7 @@ public partial class NetworkService
         
         // CurseForge
 
-        services.AddHttpClient(CurseForgeApi).ConfigureHttpClient(c =>
+        services.AddHttpClient(CurseForgeApi).ConfigurePrimaryHttpMessageHandler(() => { var h = _GetSocketsHttpHandler(); h.AllowAutoRedirect = false; return h; }).ConfigureHttpClient(c =>
         {
             if (!string.IsNullOrWhiteSpace(Secrets.CurseForgeAPIKey))
                 c.DefaultRequestHeaders.Add("x-api-key", Secrets.CurseForgeAPIKey);
@@ -194,3 +194,4 @@ public partial class NetworkService
     }
 
 }
+

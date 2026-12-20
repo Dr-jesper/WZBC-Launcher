@@ -86,7 +86,7 @@ public static class ClubCatalog
 
     public static string AccountSource(McProfile profile) => profile.ProfileType switch
     {
-        ProfileType.Microsoft => "Microsoft · 启动时核验正版",
+        ProfileType.Microsoft => "Microsoft · 登录/刷新时核验正版",
         ProfileType.Offline => "离线账户 · 无法进入社团服务器",
         _ when IsProvider(profile.Server, SkinAuth) => "WZBC Skin · 第三方认证",
         _ when IsMuaProvider(profile.Server) => "MUA Union · 第三方认证",
@@ -107,3 +107,4 @@ public static class ClubCatalog
         return "已保存 · 启动时验证";
     }
 }
+

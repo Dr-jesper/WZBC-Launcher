@@ -8,7 +8,7 @@ namespace PCL.Core.Logging;
 public static class SecretRedactor
 {
     public const string Replacement = "[REDACTED]";
-    private const string Keys = @"access_?token|refresh_?token|id_?token|client_?token|device_?code|user_?code|password|passwd|authorization";
+    private const string Keys = @"access_?token|refresh_?token|id_?token|client_?token|device_?code|user_?code|password|passwd|authorization|x-api-key|api_?key";
     private static readonly Regex Quoted = new(
         "(?<prefix>[\"']?(?:" + Keys + ")[\"']?\\s*(?:[:=：]|\\s)\\s*)(?<quote>[\"'])(?:\\\\.|(?!\\k<quote>).)*\\k<quote>",
         RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, TimeSpan.FromMilliseconds(250));
@@ -40,3 +40,4 @@ public static class SecretRedactor
         }
     }
 }
+

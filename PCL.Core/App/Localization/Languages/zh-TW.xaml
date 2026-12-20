@@ -1749,10 +1749,6 @@
     <sys:String x:Key="Link.Connection.P2P">P2P</sys:String>
     <sys:String x:Key="Link.Connection.Relay">中繼</sys:String>
     <sys:String x:Key="Link.Connection.Unknown">未知</sys:String>
-    <sys:String x:Key="Link.Natayark.TokenFetchEmpty">取得 AccessToken 與 RefreshToken 失敗，返回內容為空</sys:String>
-    <sys:String x:Key="Link.Natayark.TokenParseFailed">取得 AccessToken 與 RefreshToken 失敗，解析返回內容失敗</sys:String>
-    <sys:String x:Key="Link.Natayark.UserInfoFetchEmpty">取得 Natayark 使用者資訊失敗，返回內容為空</sys:String>
-    <sys:String x:Key="Link.Natayark.UserInfoParseFailed">取得 Natayark 使用者資訊失敗，解析返回內容失敗</sys:String>
     <sys:String x:Key="Link.Quality.Good">優秀</sys:String>
     <sys:String x:Key="Link.Quality.GoodDescription">目前網路環境不會影響連線體驗&#xA;該網路環境適合作為大廳建立者</sys:String>
     <sys:String x:Key="Link.Quality.Normal">一般</sys:String>
@@ -1767,7 +1763,6 @@
     <sys:String x:Key="Link.Lobby.InitFailed">大廳服務初始化失敗，請檢查網路連線。</sys:String>
     <sys:String x:Key="Link.Lobby.InvalidCodeFormat">大廳編號格式不正確，請檢查後再試！</sys:String>
     <sys:String x:Key="Link.Lobby.JoinFailed">加入大廳失敗，可能是大廳不存在或已被解散</sys:String>
-    <sys:String x:Key="Link.Lobby.LoginRequired">請先登入 Natayark ID 再使用大廳！</sys:String>
     <sys:String x:Key="Link.Lobby.MotdDesc"> - {0}</sys:String>
     <sys:String x:Key="Link.Lobby.MotdFormat">PCL CE 大廳{0}</sys:String>
     <sys:String x:Key="Link.Lobby.UnsupportedType">不支援的大廳型別: {0}</sys:String>
@@ -1775,7 +1770,6 @@
 
     <!-- Link.Mod -->
 
-    <sys:String x:Key="Link.Mod.AccountBanned">你的 Natayark Network 帳戶狀態異常，可能已被封禁！</sys:String>
     <sys:String x:Key="Link.Mod.DownloadComplete">連線元件下載完成！</sys:String>
     <sys:String x:Key="Link.Mod.DownloadEasyTierFailed">下載 EasyTier 依賴檔案失敗，請檢查網路連線</sys:String>
     <sys:String x:Key="Link.Mod.DownloadingDeps">正在下載連線依賴元件，請稍後...</sys:String>
@@ -1783,10 +1777,6 @@
     <sys:String x:Key="Link.Mod.EasyTierNotReady">EasyTier 尚未下載完成，請等待其下載完成後再試！</sys:String>
     <sys:String x:Key="Link.Mod.InvalidPlayerId">Minecraft 玩家 ID 不可包含分隔符號 (|) ！</sys:String>
     <sys:String x:Key="Link.Mod.LobbyUnavailable">大廳功能暫不可用，請稍後再試</sys:String>
-    <sys:String x:Key="Link.Mod.LoginFirst">請先前往連線設定並登入至 Natayark Network 再進行連線！</sys:String>
-    <sys:String x:Key="Link.Mod.NaidFetchFailed">嘗試取得 Natayark ID 資訊失敗</sys:String>
-    <sys:String x:Key="Link.Mod.ReLoginRequired">請重新登入 Natayark Network 帳戶再試！</sys:String>
-    <sys:String x:Key="Link.Mod.RealNameRequired">請先前往 Natayark 帳戶中心進行實名驗證再嘗試操作！</sys:String>
     <sys:String x:Key="Link.Mod.Task.CleanCache">清理快取與冗餘元件</sys:String>
     <sys:String x:Key="Link.Mod.Task.DownloadEasyTier">下載 EasyTier</sys:String>
     <sys:String x:Key="Link.Mod.Task.ExtractFiles">解壓縮檔</sys:String>
@@ -2512,10 +2502,8 @@
     <sys:String x:Key="Setup.About.Legal.CommunityLobbyPrivacy">連線與隱私說明</sys:String>
     <sys:String x:Key="Setup.About.Legal.CommunitySource">PCL CE 開放原始碼</sys:String>
     <sys:String x:Key="Setup.About.Legal.CopyrightText">Copyright © 2026 PCL Community &amp; 龙腾猫跃.&#xD;非 MINECRAFT 官方產品。未經 MOJANG 或 MICROSOFT 批准，也不與 MOJANG 或 MICROSOFT 關聯。</sys:String>
-    <sys:String x:Key="Setup.About.Legal.NatayarkTerms">Natayark OpenID 服務條款</sys:String>
     <sys:String x:Key="Setup.About.Legal.OtherInfo">其他資訊</sys:String>
     <sys:String x:Key="Setup.About.Legal.PrivacyNotice">隱私說明</sys:String>
-    <sys:String x:Key="Setup.About.Legal.PrivacyText">啟動器已移除裝置遙測、錯誤自動回報及原專案遠端連線開關。連線使用本機設定的暱稱與節點，不需要 Natayark 帳戶。連線節點和大廳成員可接觸到連線所需的網路位址、暱稱及本次啟動隨機產生的工作階段識別碼；本機硬體識別碼不再作為連線識別碼傳送。記錄保存在本機，回饋時由使用者自行選擇是否分享。</sys:String>
     <sys:String x:Key="Setup.About.Legal.Title">版權宣告與法律資訊</sys:String>
 
     <!-- Setup.About.SpecialThanks -->
@@ -2595,7 +2583,6 @@
     <sys:String x:Key="Setup.GameLink.Protocol.Udp.ToolTip">讓 EasyTier 優先使用 UDP 進行通訊，UDP 通常能帶來更低的通訊時延</sys:String>
     <sys:String x:Key="Setup.GameLink.RestartRequired">修改此處的設定後，需要重新啟動大廳以使設定生效。</sys:String>
     <sys:String x:Key="Setup.GameLink.Username">使用者名稱</sys:String>
-    <sys:String x:Key="Setup.GameLink.Username.ToolTip">PCL CE 會盡可能使用此處的使用者名稱用於大廳資訊展示。&#xA;若留空，則使用 Natayark ID 的使用者名稱。&#xA;&#xA;部分情況下可能始終展示 Natayark ID 使用者名稱，而非此處設定的名稱。</sys:String>
 
     <!-- Setup.GameLink.NetworkTest -->
 
@@ -2953,7 +2940,6 @@
     <sys:String x:Key="Setup.Misc.System.StopUsingPclCe">停止使用 PCL CE</sys:String>
     <sys:String x:Key="Setup.Misc.System.StopUsingPclCe.ContinueAndRemove">繼續並清理實例資料夾</sys:String>
     <sys:String x:Key="Setup.Misc.System.StopUsingPclCe.Message.Final">你確認要繼續操作嗎？這是最後警告！&#xA;與 PCL CE 有關的一切資料將被永久消除！（真的很久！）</sys:String>
-    <sys:String x:Key="Setup.Misc.System.StopUsingPclCe.Message">即將刪除此電腦上與 PCL CE 有關的全部設定、快取、已儲存的帳戶資訊及其他相關資料，並復原已接受的許可協議。完成後，軟體將自動關閉。&#xA;&#xA;但請注意，以下內容無法自動刪除或登出：&#xA;- 此電腦上其他 PCL CE 實例的本機資料&#xA;- Natayark 帳戶&#xA;&#xA;如需同時刪除 Minecraft 實例中的 PCL CE 設定檔，請選擇「繼續並清理實例資料夾」，這不會影響你的遊戲設定、模組、存檔，以及其他資料。&#xA;&#xA;此操作無法復原。您確認要繼續嗎？</sys:String>
     <sys:String x:Key="Setup.Misc.System.StopUsingPclCe.Title">停止使用 PCL CE？</sys:String>
     <sys:String x:Key="Setup.Misc.System.Title">系統</sys:String>
 
@@ -3313,7 +3299,6 @@
     <sys:String x:Key="Tools.GameLink.Link.Friends">友情連結：</sys:String>
     <sys:String x:Key="Tools.GameLink.Link.Privacy">連線與隱私說明</sys:String>
     <sys:String x:Key="Tools.GameLink.Link.Report">違法違規檢舉</sys:String>
-    <sys:String x:Key="Tools.GameLink.Link.Terms">Natayark Network 使用者協議與隱私政策</sys:String>
     <sys:String x:Key="Tools.GameLink.Loading.ConnectingServer">正在連線到大廳伺服器...</sys:String>
     <sys:String x:Key="Tools.GameLink.Loading.Creating">正在建立大廳</sys:String>
     <sys:String x:Key="Tools.GameLink.Loading.DownloadingModule">下載連線模組中……</sys:String>
@@ -3334,8 +3319,6 @@
     <sys:String x:Key="Tools.GameLink.Agreement.Accept">我已閱讀並同意</sys:String>
     <sys:String x:Key="Tools.GameLink.Agreement.Body">連線透過 EasyTier 連接自訂或公共節點，不再由原 PCL CE 伺服器下發功能政策，也不向其回報裝置與帳戶資訊。請僅與信任的玩家和節點建立連線，遵守伺服器規則。詳細資料使用說明請見專案隱私文件。</sys:String>
     <sys:String x:Key="Tools.GameLink.Agreement.Description">此處列出了 PCL CE 大廳使用的相關服務檔案及介紹</sys:String>
-    <sys:String x:Key="Tools.GameLink.Agreement.NatayarkTerms">Natayark OpenID 服務條款</sys:String>
-    <sys:String x:Key="Tools.GameLink.Agreement.NatayarkTermsInfo">檢視 Natayark OpenID 服務條款</sys:String>
     <sys:String x:Key="Tools.GameLink.Agreement.PrivacyPolicy">連線與隱私說明</sys:String>
     <sys:String x:Key="Tools.GameLink.Agreement.PrivacyPolicyInfo">連線與隱私說明</sys:String>
     <sys:String x:Key="Tools.GameLink.Agreement.Title">PCL CE 連線大廳說明與條款</sys:String>
@@ -3362,27 +3345,7 @@
     <sys:String x:Key="Tools.GameLink.Finish.UserName">使用者名稱</sys:String>
     <sys:String x:Key="Tools.GameLink.Finish.UserType">使用者型別</sys:String>
 
-    <!-- Tools.GameLink.Natayark -->
 
-    <sys:String x:Key="Tools.GameLink.Natayark.Abnormal">（異常）</sys:String>
-    <sys:String x:Key="Tools.GameLink.Natayark.Account">Natayark 帳戶</sys:String>
-    <sys:String x:Key="Tools.GameLink.Natayark.AccountExpired">Natayark 帳戶資訊已過期，請前往設定重新登入！</sys:String>
-    <sys:String x:Key="Tools.GameLink.Natayark.BrowserContinue">請在瀏覽器中繼續...</sys:String>
-    <sys:String x:Key="Tools.GameLink.Natayark.Continue">繼續</sys:String>
-    <sys:String x:Key="Tools.GameLink.Natayark.FetchFailed">取得資訊失敗</sys:String>
-    <sys:String x:Key="Tools.GameLink.Natayark.InvalidAuthCode">Naid 驗證程式碼無效</sys:String>
-    <sys:String x:Key="Tools.GameLink.Natayark.Loading">正在載入……</sys:String>
-    <sys:String x:Key="Tools.GameLink.Natayark.Login">點擊登入 Natayark 帳戶</sys:String>
-    <sys:String x:Key="Tools.GameLink.Natayark.LoginComplete">已完成登入操作</sys:String>
-    <sys:String x:Key="Tools.GameLink.Natayark.LoginFailed">Naid 登入失敗，請嘗試前往設定重新登入</sys:String>
-    <sys:String x:Key="Tools.GameLink.Natayark.LoginPrompt">PCL CE 將會開啟一個登入頁面，請在瀏覽器中完成登入操作，然後回到啟動器繼續操作。</sys:String>
-    <sys:String x:Key="Tools.GameLink.Natayark.LoginTitle">登入至 Natayark Network</sys:String>
-    <sys:String x:Key="Tools.GameLink.Natayark.LogoutComplete">已退出登入！</sys:String>
-    <sys:String x:Key="Tools.GameLink.Natayark.LogoutConfirm">你確認要退出登入嗎？</sys:String>
-    <sys:String x:Key="Tools.GameLink.Natayark.LogoutTitle">退出登入</sys:String>
-    <sys:String x:Key="Tools.GameLink.Natayark.ProfileLoadFailed">取得 Natayark 使用者資料失敗，請嘗試前往設定重新登入</sys:String>
-    <sys:String x:Key="Tools.GameLink.Natayark.TokenExpired">Natayark ID 令牌已過期，請重新登入</sys:String>
-    <sys:String x:Key="Tools.GameLink.Natayark.TokenInvalid">Naid Access Token 無效，嘗試重新整理登入</sys:String>
 
     <!-- Tools.ServerQuery -->
 

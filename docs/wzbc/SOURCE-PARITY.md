@@ -25,3 +25,7 @@
 保留 Microsoft / MUA / LittleSkin，增加 WZBC Skin 识别；社团服务器改为 WZBC 三条入口。共享配置和缓存使用独立目录，发行源绑定 WZBC fork，不接受来源仓库的默认更新回退。预览版号为 1.2.0-wzbc.2，来源基线仍为 1.2.0 / zyf。
 
 核对证明源码没有遗漏，关键功能及来源更新已经纳入。编译、测试与界面检查见 [VALIDATION.md](VALIDATION.md)；真实登录、下载、整合包、游戏启动和入服仍需验收。
+
+## 2026-12-20 同步取舍
+
+本次从 shou/main 吸收 Windows 后端下载、Java truststore、账户皮肤和测试修复。跨平台 src/SHOU.Launcher.*、	ests/SHOU.Launcher.* 及 macOS/Linux/WPF 专用目录未纳入 WZBC Windows 启动器，避免引入第二套启动入口、账号目录和品牌配置。冲突优先保留 WZBC 品牌、主题枚举、更新源、账号隔离和 R1/R2 准入策略，再吸收与这些边界无关的上游修复。
