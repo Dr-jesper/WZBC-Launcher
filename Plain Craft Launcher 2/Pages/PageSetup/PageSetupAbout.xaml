@@ -106,7 +106,7 @@
             <local:MyCard Margin="0,15,0,15" Title="{DynamicResource Conduit.Brand.AboutTitle}">
                 <StackPanel Margin="24,42,24,22">
                     <DockPanel Margin="0,0,0,14">
-                        <Border Width="56" Height="56" CornerRadius="12" Background="{DynamicResource WzbcBrandBrush}" Margin="0,0,14,0" VerticalAlignment="Center">
+                        <Border Width="56" Height="56" CornerRadius="13" Background="{DynamicResource WzbcBrandBrush}" Margin="0,0,14,0" VerticalAlignment="Center">
                             <Image Source="/Plain Craft Launcher 2;component/Images/Wzbc/club-logo.png" Width="44" Height="44" RenderOptions.BitmapScalingMode="HighQuality" />
                         </Border>
                         <StackPanel VerticalAlignment="Center">

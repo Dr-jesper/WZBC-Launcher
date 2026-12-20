@@ -121,7 +121,9 @@
        </StackPanel>
       </StackPanel>
      </Border>
-     <Image Source="/Plain Craft Launcher 2;component/Images/Wzbc/club-logo.png" Width="48" Height="48" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+     <Image Source="/Plain Craft Launcher 2;component/Images/Wzbc/club-logo.png" Width="48" Height="48" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="HighQuality">
+      <Image.Clip><RectangleGeometry Rect="0,0,48,48" RadiusX="11" RadiusY="11" /></Image.Clip>
+     </Image>
      <StackPanel VerticalAlignment="Center">
       <TextBlock Text="{DynamicResource Conduit.Brand.Name}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource ColorBrush2}" />
       <TextBlock Text="从校园到方块，一起创造我们的世界" Margin="0,4,0,0" TextWrapping="Wrap" />

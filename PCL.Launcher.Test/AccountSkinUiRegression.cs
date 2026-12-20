@@ -42,6 +42,9 @@ internal static class AccountSkinUiRegression
             Assert.AreEqual(3, grid.Columns);
             CollectionAssert.AreEqual(new[] { "wzbc", "littleskin", "mua" }, grid.Children.OfType<Button>().Select(b => (string)b.Tag).ToArray());
             StringAssert.Contains((string)rootButtons[0].Content, "(1)");
+            // The chosen source carries the animated selection layer; the others rest hidden.
+            Assert.AreEqual(1d, SelectionLayer(rootButtons[0]).Opacity);
+            Assert.IsTrue(grid.Children.OfType<Button>().All(b => SelectionLayer(b).Opacity == 0d));
 
             Config.Launch.SkinPreview3D = false;
             var skinPage = new PageLoginProfileSkin();
@@ -109,6 +112,9 @@ internal static class AccountSkinUiRegression
             ProfileService.Select(original);
         }
     }
+
+    private static UIElement SelectionLayer(Button button)
+        => (UIElement)button.Template.FindName("Selected", button);
 
     private static void Invoke(object target, string method)
         => target.GetType().GetMethod(method, BindingFlags.Instance | BindingFlags.NonPublic)!.Invoke(target, null);

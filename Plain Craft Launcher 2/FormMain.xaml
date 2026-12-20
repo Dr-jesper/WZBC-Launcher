@@ -148,7 +148,9 @@
                                 StrokeThickness="0.2" SnapsToDevicePixels="False" UseLayoutRounding="False" IsHitTestVisible="False" HorizontalAlignment="Left" Height="15" Margin="45,15.5,0,15.5" Stretch="Fill" Stroke="White" Fill="White" Width="52" />
                             <TextBlock Grid.Column="0" x:Name="LabTitleLogo" Visibility="Collapsed" SnapsToDevicePixels="False" UseLayoutRounding="False" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="18,0,0,0" Foreground="{DynamicResource ColorBrushHeaderText}" FontSize="17" VerticalAlignment="Center" />
                             <local:MyImage Grid.Column="0" x:Name="ImageTitleLogo" SnapsToDevicePixels="False" UseLayoutRounding="False" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="7" VerticalAlignment="Center" Visibility="Collapsed" />
-                            <Image x:Name="ClubTitleLogo" Grid.Column="0" Source="/Plain Craft Launcher 2;component/Images/Wzbc/club-logo.png" Width="28" Height="28" Margin="14,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                            <Image x:Name="ClubTitleLogo" Grid.Column="0" Source="/Plain Craft Launcher 2;component/Images/Wzbc/club-logo.png" Width="28" Height="28" Margin="14,0,0,0" VerticalAlignment="Center" HorizontalAlignment="Left" RenderOptions.BitmapScalingMode="HighQuality">
+                                <Image.Clip><RectangleGeometry Rect="0,0,28,28" RadiusX="6.5" RadiusY="6.5" /></Image.Clip>
+                            </Image>
                             <Border x:Name="CELogo" Grid.Column="1" IsHitTestVisible="False" HorizontalAlignment="Left" Margin="8,0,0,0" Height="24" Padding="0">
                                 <StackPanel Orientation="Horizontal">
                                     <TextBlock Text="{DynamicResource Conduit.Brand.LauncherTitle}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource ColorBrushHeaderText}" VerticalAlignment="Center" />

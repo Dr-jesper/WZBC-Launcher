@@ -121,6 +121,18 @@ public static class Tooltip
 
         EventManager.RegisterClassHandler(typeof(Window),
             UIElement.MouseLeaveEvent, new MouseEventHandler(OnWindowLeave), true);
+
+        // The flyout is a topmost popup. When another program takes focus
+        // (Alt+Tab, a game going fullscreen, a notification) the window never
+        // receives MouseLeave, so the tip would linger on top of that program.
+        if (Application.Current is { } app)
+            app.Deactivated += OnAppDeactivated;
+    }
+
+    private static void OnAppDeactivated(object? s, EventArgs e)
+    {
+        if (_target is not null || _flyout is { IsOpen: true })
+            _Hush();
     }
 
     private static void OnWindowLeave(object s, MouseEventArgs e)
@@ -133,6 +145,8 @@ public static class Tooltip
     {
         if (!_running) return;
         _running = false;
+        if (Application.Current is { } app)
+            app.Deactivated -= OnAppDeactivated;
         _Hush();
     }
 

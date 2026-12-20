@@ -4,20 +4,46 @@
    <Setter Property="Background" Value="{DynamicResource ColorBrushWhite}" />
    <Setter Property="BorderBrush" Value="{DynamicResource ColorBrush4}" />
    <Setter Property="Cursor" Value="Hand" />
+   <Setter Property="FocusVisualStyle" Value="{x:Null}" />
    <Setter Property="Template">
     <Setter.Value><ControlTemplate TargetType="Button">
-     <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="{TemplateBinding Padding}">
-      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,0">
-       <ContentPresenter.Resources>
-        <Style TargetType="TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis" /></Style>
-       </ContentPresenter.Resources>
-      </ContentPresenter>
-     </Border>
+     <!-- Hover, press and selection are layered overlays animated with
+          ease-out curves; only opacity and a render scale change, so the
+          layout never jumps and rapid clicks simply retarget the animation. -->
+     <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5">
+      <Grid.RenderTransform><ScaleTransform x:Name="PressScale" ScaleX="1" ScaleY="1" /></Grid.RenderTransform>
+      <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="6" />
+      <Border x:Name="Hover" Background="{DynamicResource ColorBrush8}" CornerRadius="6" Margin="1" Opacity="0" IsHitTestVisible="False" />
+      <Border x:Name="Selected" Background="{DynamicResource ColorBrush7}" BorderBrush="{DynamicResource ColorBrush2}" BorderThickness="1.5" CornerRadius="6" Opacity="0" IsHitTestVisible="False" />
+      <Border Padding="{TemplateBinding Padding}">
+       <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,0">
+        <ContentPresenter.Resources>
+         <Style TargetType="TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis" /></Style>
+        </ContentPresenter.Resources>
+       </ContentPresenter>
+      </Border>
+     </Grid>
      <ControlTemplate.Triggers>
-      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Background" Value="{DynamicResource ColorBrush8}" /></Trigger>
+      <Trigger Property="IsMouseOver" Value="True">
+       <Trigger.EnterActions><BeginStoryboard><Storyboard>
+        <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.16"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation>
+       </Storyboard></BeginStoryboard></Trigger.EnterActions>
+       <Trigger.ExitActions><BeginStoryboard><Storyboard>
+        <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.22"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation>
+       </Storyboard></BeginStoryboard></Trigger.ExitActions>
+      </Trigger>
+      <Trigger Property="IsPressed" Value="True">
+       <Trigger.EnterActions><BeginStoryboard><Storyboard>
+        <DoubleAnimation Storyboard.TargetName="PressScale" Storyboard.TargetProperty="ScaleX" To="0.96" Duration="0:0:0.09"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation>
+        <DoubleAnimation Storyboard.TargetName="PressScale" Storyboard.TargetProperty="ScaleY" To="0.96" Duration="0:0:0.09"><DoubleAnimation.EasingFunction><CubicEase EasingMode="EaseOut" /></DoubleAnimation.EasingFunction></DoubleAnimation>
+       </Storyboard></BeginStoryboard></Trigger.EnterActions>
+       <Trigger.ExitActions><BeginStoryboard><Storyboard>
+        <DoubleAnimation Storyboard.TargetName="PressScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.32"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.35" /></DoubleAnimation.EasingFunction></DoubleAnimation>
+        <DoubleAnimation Storyboard.TargetName="PressScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.32"><DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.35" /></DoubleAnimation.EasingFunction></DoubleAnimation>
+       </Storyboard></BeginStoryboard></Trigger.ExitActions>
+      </Trigger>
       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Frame" Property="BorderThickness" Value="2" /></Trigger>
-      <Trigger Property="IsPressed" Value="True"><Setter TargetName="Frame" Property="Background" Value="{DynamicResource ColorBrush7}" /></Trigger>
-      <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Frame" Property="Opacity" Value="0.5" /></Trigger>
+      <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Root" Property="Opacity" Value="0.5" /></Trigger>
      </ControlTemplate.Triggers>
     </ControlTemplate></Setter.Value>
    </Setter>
@@ -46,31 +72,36 @@
    <Button x:Name="LittleButton" Content="LittleSkin (0)" ToolTip="LittleSkin 皮肤站" Tag="littleskin" Click="Provider_Click" Style="{StaticResource ClubActionButton}" Height="32" Margin="0,0,3,0" FontSize="11" />
    <Button x:Name="MuaButton" Content="MUA (0)" ToolTip="MUA Union 联合认证" Tag="mua" Click="Provider_Click" Style="{StaticResource ClubActionButton}" Height="32" FontSize="11" />
   </UniformGrid>
-  <DockPanel Margin="0,4,0,4">
-   <Button x:Name="AllButton" Content="全部" Tag="all" Click="Provider_Click" DockPanel.Dock="Right" Style="{StaticResource ClubActionButton}" Padding="8,2" FontSize="11"
-           ToolTip="显示全部账户（含离线角色）" />
-   <TextBlock x:Name="AccountSummary" FontWeight="SemiBold" VerticalAlignment="Center" />
-  </DockPanel>
-  <TextBlock x:Name="EmptyHint" Text="尚无此来源角色，请在下方登录。" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,4" />
-  <Grid x:Name="AccountActions" Margin="0,2,0,0">
-   <Grid.ColumnDefinitions>
-    <ColumnDefinition />
-    <ColumnDefinition Width="Auto" />
-    <ColumnDefinition Width="Auto" />
-   </Grid.ColumnDefinitions>
-   <local:MyComboBox x:Name="AccountSelector" Grid.Column="0" SelectionChanged="AccountSelector_SelectionChanged" MinHeight="32" MaxDropDownHeight="240" ToolTip="选择当前账户角色">
-    <ComboBox.ItemTemplate>
-     <DataTemplate>
-      <StackPanel MaxWidth="270" ToolTip="{Binding Tooltip}">
-       <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
-       <TextBlock Text="{Binding Info}" FontSize="10" Opacity="0.7" TextTrimming="CharacterEllipsis" />
-      </StackPanel>
-     </DataTemplate>
-    </ComboBox.ItemTemplate>
-   </local:MyComboBox>
-   <Button x:Name="AddAccountButton" Grid.Column="1" Content="+" ToolTip="添加账户" Click="Add_Click" Style="{StaticResource ClubActionButton}" Padding="7,0" Height="32" Margin="4,0,0,0" />
-   <Button x:Name="RemoveSelectedButton" Grid.Column="2" Content="×" ToolTip="移除当前选中的账户" Click="RemoveSelectedButton_Click" Style="{StaticResource ClubActionButton}" Padding="7,0" Height="32" Margin="4,0,0,0" IsEnabled="False" />
-  </Grid>
-  <TextBlock x:Name="LoginStatus" FontSize="10" TextWrapping="Wrap" Margin="0,4" Opacity="0.7" Visibility="Collapsed" />
+  <!-- Everything below the source buttons belongs to the selected source and
+       slides/fades in together when the source changes. -->
+  <StackPanel x:Name="SourceBody">
+   <StackPanel.RenderTransform><TranslateTransform x:Name="SourceBodyShift" /></StackPanel.RenderTransform>
+    <DockPanel Margin="0,4,0,4">
+     <Button x:Name="AllButton" Content="全部" Tag="all" Click="Provider_Click" DockPanel.Dock="Right" Style="{StaticResource ClubActionButton}" Padding="8,2" FontSize="11"
+             ToolTip="显示全部账户（含离线角色）" />
+     <TextBlock x:Name="AccountSummary" FontWeight="SemiBold" VerticalAlignment="Center" />
+    </DockPanel>
+    <TextBlock x:Name="EmptyHint" Text="尚无此来源角色，请在下方登录。" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,4" />
+    <Grid x:Name="AccountActions" Margin="0,2,0,0">
+     <Grid.ColumnDefinitions>
+      <ColumnDefinition />
+      <ColumnDefinition Width="Auto" />
+      <ColumnDefinition Width="Auto" />
+     </Grid.ColumnDefinitions>
+     <local:MyComboBox x:Name="AccountSelector" Grid.Column="0" SelectionChanged="AccountSelector_SelectionChanged" MinHeight="32" MaxDropDownHeight="240" ToolTip="选择当前账户角色">
+      <ComboBox.ItemTemplate>
+       <DataTemplate>
+        <StackPanel MaxWidth="270" ToolTip="{Binding Tooltip}">
+         <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+         <TextBlock Text="{Binding Info}" FontSize="10" Opacity="0.7" TextTrimming="CharacterEllipsis" />
+        </StackPanel>
+       </DataTemplate>
+      </ComboBox.ItemTemplate>
+     </local:MyComboBox>
+     <Button x:Name="AddAccountButton" Grid.Column="1" Content="+" ToolTip="添加账户" Click="Add_Click" Style="{StaticResource ClubActionButton}" Padding="7,0" Height="32" Margin="4,0,0,0" />
+     <Button x:Name="RemoveSelectedButton" Grid.Column="2" Content="×" ToolTip="移除当前选中的账户" Click="RemoveSelectedButton_Click" Style="{StaticResource ClubActionButton}" Padding="7,0" Height="32" Margin="4,0,0,0" IsEnabled="False" />
+    </Grid>
+    <TextBlock x:Name="LoginStatus" FontSize="10" TextWrapping="Wrap" Margin="0,4" Opacity="0.7" Visibility="Collapsed" />
+  </StackPanel>
  </StackPanel>
 </UserControl>

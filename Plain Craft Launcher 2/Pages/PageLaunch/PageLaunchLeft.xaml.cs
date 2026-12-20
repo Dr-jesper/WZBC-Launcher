@@ -778,8 +778,9 @@ public partial class PageLaunchLeft
                         PanLogin.Children.Clear();
                         PanLogin.Children.Add((UIElement)pageNew);
                         ModAnimation.AniControlEnabled -= 1;
+                        PlayLoginTransition(0);
                     }, 100),
-                    ModAnimation.AaOpacity(PanLogin, 1d, 100, 120, new ModAnimation.AniEaseInFluent())
+                    ModAnimation.AaOpacity(PanLogin, 1d, 40, 100, new ModAnimation.AniEaseOutFluent())
                 }, "FrmLogin PageChange"), DispatcherPriority.Render);
             }
             else
@@ -807,6 +808,13 @@ public partial class PageLaunchLeft
             return pageNew;
         }
     }
+
+    /// <summary>
+    ///     登录区切换来源时的过渡：整体淡入并从 <paramref name="offsetX" /> 像素处滑回原位（为 0 时自下而上轻移）。
+    ///     动画作用在外层滚动容器与位移变换上，不与 PanLogin 自身的透明度动画冲突。
+    /// </summary>
+    public void PlayLoginTransition(double offsetX)
+        => ClubAccountPanel.PlaySourceTransition(ScrollLogin, LoginShift, offsetX);
 
     /// <summary>
     ///     确认当前显示的子页面正确，并刷新该页面。
