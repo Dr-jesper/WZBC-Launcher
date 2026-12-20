@@ -5,7 +5,9 @@ $ErrorActionPreference = 'Stop'
 $assembly = [IO.File]::ReadAllBytes((Resolve-Path -LiteralPath $AssemblyPath).Path)
 function Test-ByteSequence([byte[]]$Bytes, [byte[]]$Needle) {
     if ($Needle.Length -eq 0 -or $Needle.Length -gt $Bytes.Length) { return $false }
-    for ($i = 0; $i -le $Bytes.Length - $Needle.Length; $i++) {
+    $first = $Needle[0]
+    $i = -1
+    while (($i = [Array]::IndexOf($Bytes, $first, $i + 1)) -ge 0 -and $i -le $Bytes.Length - $Needle.Length) {
         $match = $true
         for ($j = 0; $j -lt $Needle.Length; $j++) { if ($Bytes[$i + $j] -ne $Needle[$j]) { $match = $false; break } }
         if ($match) { return $true }
