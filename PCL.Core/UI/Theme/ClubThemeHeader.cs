@@ -14,10 +14,10 @@ public static class ClubThemeHeader
         var foreground = theme == ColorTheme.Naiwa ? "#394425" : "#4A3517";
         return new Dictionary<string, string>
         {
-            ["Header"] = frog ? NaiwaPalette.Yellow : "#601986",
+            ["Header"] = frog ? NaiwaPalette.Yellow : "#5F1885",
             ["HeaderText"] = frog ? foreground : "#FFFFFF",
             ["HeaderSelected"] = frog ? "#FFF9E8" : "#FFFFFF",
-            ["HeaderSelectedText"] = frog ? foreground : "#601986",
+            ["HeaderSelectedText"] = frog ? foreground : "#5F1885",
             ["HeaderHover"] = frog ? "#E1C746" : "#74269B"
         };
     }

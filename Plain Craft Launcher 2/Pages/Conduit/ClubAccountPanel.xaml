@@ -20,18 +20,34 @@
   </Style>
 </UserControl.Resources>
  <StackPanel>
-  <UniformGrid Columns="2" Margin="0,0,0,6">
-   <Button x:Name="WzbcButton" Content="WZBC Skin (0)" Tag="wzbc" Click="Provider_Click" Style="{StaticResource ClubActionButton}" Height="34" Margin="0,0,3,3" FontSize="10" />
-   <Button x:Name="MicrosoftButton" Content="Microsoft (0)" Tag="microsoft" Click="Provider_Click" Style="{StaticResource ClubActionButton}" Height="34" Margin="0,0,3,0" FontSize="10" />
-   <Button x:Name="LittleButton" Content="LittleSkin (0)" Tag="littleskin" Click="Provider_Click" Style="{StaticResource ClubActionButton}" Height="34" Margin="0,0,3,0" FontSize="10" />
-   <Button x:Name="MuaButton" Content="MUA (0)" Tag="mua" Click="Provider_Click" Style="{StaticResource ClubActionButton}" Height="34" FontSize="10" />
+  <!-- Tier 1: Microsoft is the only path that verifies Minecraft ownership (at login/refresh). -->
+  <DockPanel Margin="0,0,0,4" ToolTip="{DynamicResource Launch.Account.AdmissionHint}">
+   <Border Background="{DynamicResource ColorBrush2}" CornerRadius="3" Padding="6,1" VerticalAlignment="Center">
+    <TextBlock Text="正版验证" Foreground="{DynamicResource ColorBrushWhite}" FontSize="10" FontWeight="SemiBold" />
+   </Border>
+   <TextBlock Text="登录/刷新时核验 Minecraft 所有权" FontSize="10" Opacity="0.75" Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+  </DockPanel>
+  <Button x:Name="MicrosoftButton" Content="Microsoft (0)" Tag="microsoft" Click="Provider_Click" Style="{StaticResource ClubActionButton}"
+          Background="{DynamicResource ColorBrush8}" BorderBrush="{DynamicResource ColorBrush3}" FontWeight="SemiBold"
+          Height="34" Margin="0,0,0,8" FontSize="11" />
+  <!-- Tier 2: skin sites and offline roles identify a player but never prove game ownership. -->
+  <DockPanel Margin="0,0,0,4" ToolTip="{DynamicResource Launch.Account.AdmissionHint}">
+   <Border BorderBrush="{DynamicResource ColorBrushGray4}" BorderThickness="1" CornerRadius="3" Padding="5,0" VerticalAlignment="Center">
+    <TextBlock Text="第三方 / 离线" Foreground="{DynamicResource ColorBrushGray2}" FontSize="10" FontWeight="SemiBold" />
+   </Border>
+   <TextBlock Text="不核验 Minecraft 所有权" FontSize="10" Opacity="0.75" Margin="6,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+  </DockPanel>
+  <UniformGrid Columns="3" Margin="0,0,0,6">
+   <Button x:Name="WzbcButton" Content="WZBC (0)" ToolTip="WZBC Skin 社团皮肤站" Tag="wzbc" Click="Provider_Click" Style="{StaticResource ClubActionButton}" Height="32" Margin="0,0,3,0" FontSize="11" />
+   <Button x:Name="LittleButton" Content="LittleSkin (0)" Tag="littleskin" Click="Provider_Click" Style="{StaticResource ClubActionButton}" Height="32" Margin="0,0,3,0" FontSize="11" />
+   <Button x:Name="MuaButton" Content="MUA (0)" Tag="mua" Click="Provider_Click" Style="{StaticResource ClubActionButton}" Height="32" FontSize="11" />
   </UniformGrid>
-  <DockPanel Margin="0,2,0,4">
-   <Button x:Name="AllButton" Content="全部" Tag="all" Click="Provider_Click" DockPanel.Dock="Right" Style="{StaticResource ClubActionButton}" Padding="6,2" FontSize="11" />
+  <DockPanel Margin="0,4,0,4">
+   <Button x:Name="AllButton" Content="全部" Tag="all" Click="Provider_Click" DockPanel.Dock="Right" Style="{StaticResource ClubActionButton}" Padding="8,2" FontSize="11"
+           ToolTip="显示全部账户（含离线角色）" />
    <TextBlock x:Name="AccountSummary" FontWeight="SemiBold" VerticalAlignment="Center" />
   </DockPanel>
-  <TextBlock x:Name="EmptyHint" Text="尚无此来源角色，请在下方登录。" FontSize="11" TextWrapping="Wrap" />
-  <TextBlock Text="{DynamicResource Launch.Account.AdmissionHint}" FontSize="10" TextWrapping="Wrap" Opacity="0.7" Margin="0,3,0,4" />
+  <TextBlock x:Name="EmptyHint" Text="尚无此来源角色，请在下方登录。" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,4" />
   <Grid x:Name="AccountActions" Margin="0,2,0,0">
    <Grid.ColumnDefinitions>
     <ColumnDefinition />

@@ -3610,7 +3610,7 @@
     <sys:String x:Key="Minecraft.Launch.Login.Microsoft.Stage.MinecraftLogin">Minecraft Services sign-in</sys:String>
     <sys:String x:Key="Minecraft.Launch.Login.Microsoft.Stage.Entitlements">game entitlement verification</sys:String>
     <sys:String x:Key="Minecraft.Launch.Login.Microsoft.Stage.JavaProfile">Java player profile retrieval</sys:String>
-    <sys:String x:Key="Launch.Account.AdmissionHint">Accounts use separate checks: Microsoft game entitlements, skin-site authentication, or a local offline identity.</sys:String>
+    <sys:String x:Key="Launch.Account.AdmissionHint">Microsoft accounts verify game entitlements at sign-in or refresh. Skin-site and offline identities only identify a player and do not verify Minecraft ownership.</sys:String>
     <sys:String x:Key="Minecraft.Launch.Precheck.ClubAccountRequired">This community server requires a Microsoft, WZBC Skin, MUA Union, or LittleSkin account. Select a supported account and try again.</sys:String>
     <sys:String x:Key="Minecraft.Launch.Precheck.UnsupportedAccount">This account type is not supported. Please select another account.</sys:String>
     <sys:String x:Key="Minecraft.Launch.Precheck.AccountChanged">The account, credentials, or launch target changed, or this session expired. Please select the account and launch again.</sys:String>

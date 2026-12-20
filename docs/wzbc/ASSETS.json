@@ -1,7 +1,7 @@
 {
-  "date": "2026-10-20",
+  "date": "2026-12-20",
   "source_project": "WZBC 社团官网",
-  "operation": "比例保留缩放与 JPEG 格式转换，原图只读",
+  "operation": "居中裁切为 16:9、比例缩放并转为 JPEG（质量 80），原图只读",
   "selected": [
     {
       "source": "复建/2025-06-11_12.39.29.png",
@@ -62,9 +62,40 @@
         1027
       ],
       "description": "水景与树影"
+    },
+    {
+      "source": "复建/2025-03-17_00.18.42.png",
+      "source_sha256": "73d9bad5f6ae6e3a33d5629a195e30a24e8d9f7577f4cd66eb88917212dc5a61",
+      "original_size": [
+        2560,
+        1369
+      ],
+      "output": "campus-dorm.jpg",
+      "output_sha256": "b7dda502baef3f49028c024a9a5fe460521c6f349cd6d9ff773062ef1242c93a",
+      "output_size": [
+        1920,
+        1080
+      ],
+      "description": "宿舍楼与秋色行道树"
+    },
+    {
+      "source": "复建/2025-05-17_19.05.45.png",
+      "source_sha256": "d9325ee420b0fb7bba6f0e70af79b75b337dc3988ccc91f03f2dd6964a0ee70b",
+      "original_size": [
+        2560,
+        1494
+      ],
+      "output": "campus-gym.jpg",
+      "output_sha256": "476740bfff583f05efe073aefcd30dadcba5c96e3ab0a3d53234bd9deffcbc4b",
+      "output_size": [
+        1920,
+        1080
+      ],
+      "description": "体育馆与宿舍区"
     }
   ],
   "excluded": [
-    "复建/2025-09-24_23.12.24.png：官网既有清单标注为其他项目，不用于社团校园展示"
+    "复建/2025-09-24_23.12.24.png：官网既有清单标注为其他项目，不用于社团校园展示",
+    "微信图片_*、.mcp-ppt-assets/contact-*.jpg 及 .docx/.pdf 校方文件：含人像、联系方式或校方文书，不进入公开仓库"
   ]
 }

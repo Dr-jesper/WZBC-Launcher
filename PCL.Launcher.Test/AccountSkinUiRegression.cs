@@ -32,9 +32,16 @@ internal static class AccountSkinUiRegression
             ProfileService.Select(profiles[0]);
             var accounts = new ClubAccountPanel();
             Invoke(accounts, "RefreshAccounts");
-            var grid = ((StackPanel)accounts.Content).Children.OfType<UniformGrid>().Single();
-            Assert.AreEqual(2, grid.Columns);
-            CollectionAssert.AreEqual(new[] { "wzbc", "microsoft", "littleskin", "mua" }, grid.Children.OfType<Button>().Select(b => (string)b.Tag).ToArray());
+            // Microsoft (ownership verified) sits in its own tier above the third-party/offline grid.
+            var panel = (StackPanel)accounts.Content;
+            var rootButtons = panel.Children.OfType<Button>().ToArray();
+            Assert.AreEqual(1, rootButtons.Length);
+            Assert.AreEqual("microsoft", rootButtons[0].Tag);
+            var grid = panel.Children.OfType<UniformGrid>().Single();
+            Assert.IsTrue(panel.Children.IndexOf(rootButtons[0]) < panel.Children.IndexOf(grid));
+            Assert.AreEqual(3, grid.Columns);
+            CollectionAssert.AreEqual(new[] { "wzbc", "littleskin", "mua" }, grid.Children.OfType<Button>().Select(b => (string)b.Tag).ToArray());
+            StringAssert.Contains((string)rootButtons[0].Content, "(1)");
 
             Config.Launch.SkinPreview3D = false;
             var skinPage = new PageLoginProfileSkin();

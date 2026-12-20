@@ -9,7 +9,8 @@ namespace PCL;
 
 public partial class ClubBackdrop : UserControl
 {
-    private static readonly string[] Pictures = ["campus-wide.jpg", "campus-walk.jpg", "campus-court.jpg", "campus-water.jpg"];
+    private static readonly string[] Pictures =
+        ["campus-wide.jpg", "campus-walk.jpg", "campus-dorm.jpg", "campus-court.jpg", "campus-gym.jpg", "campus-water.jpg"];
     private readonly DispatcherTimer _carousel = new() { Interval = TimeSpan.FromSeconds(15) };
     private readonly BitmapImage[] _images = new BitmapImage[Pictures.Length];
     private int _index;

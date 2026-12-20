@@ -3,11 +3,23 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  IsHitTestVisible="False" Focusable="False" ClipToBounds="True">
  <Grid>
-  <Grid Margin="-18" Opacity="0.65">
-   <Grid.Effect><BlurEffect Radius="12" RenderingBias="Performance" /></Grid.Effect>
+  <!-- Campus photos stay recognisable: light blur only softens pixel noise behind the cards. -->
+  <Grid Margin="-12" Opacity="0.9">
+   <Grid.Effect><BlurEffect Radius="5" RenderingBias="Performance" /></Grid.Effect>
    <Image x:Name="PreviousImage" Stretch="UniformToFill" />
    <Image x:Name="CurrentImage" Stretch="UniformToFill" />
   </Grid>
-  <Border Background="{DynamicResource ColorBrushBackground}" Opacity="0.2" />
+  <!-- Theme-aware veil keeps card text readable in light and dark mode. -->
+  <Border Background="{DynamicResource ColorBrushBackground}" Opacity="0.28" />
+  <!-- Brand wash: deep purple at the bottom fading out towards the top. -->
+  <Border>
+   <Border.Background>
+    <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+     <GradientStop Offset="0" Color="#005F1885" />
+     <GradientStop Offset="0.55" Color="#1A5F1885" />
+     <GradientStop Offset="1" Color="#805F1885" />
+    </LinearGradientBrush>
+   </Border.Background>
+  </Border>
  </Grid>
 </UserControl>

@@ -68,7 +68,7 @@ public partial class ClubAccountPanel : UserControl
         _snapshot = snapshot;
         if (_filter == "all" && ModMain.frmLaunchLeft?.IsShowingAllProfiles == true)
             ModMain.frmLoginProfile?.RefreshProfileList();
-        WzbcButton.Content = $"WZBC Skin ({profiles.Count(p => Provider(p) == "wzbc")})";
+        WzbcButton.Content = $"WZBC ({profiles.Count(p => Provider(p) == "wzbc")})";
         MuaButton.Content = $"MUA ({profiles.Count(p => Provider(p) == "mua")})";
         LittleButton.Content = $"LittleSkin ({profiles.Count(p => Provider(p) == "littleskin")})";
         MicrosoftButton.Content = $"Microsoft ({profiles.Count(p => Provider(p) == "microsoft")})";
