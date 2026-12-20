@@ -1,44 +1,137 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
+using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using PCL.Core.App;
 using PCL.Core.Conduit;
+using PCL.Core.UI.Theme;
 
 namespace PCL;
 
 public partial class ClubLaunchPanel : UserControl
 {
+    private static readonly Brush OnlineBrush = _Frozen("#2FA86A");
+    private static readonly Brush OfflineBrush = _Frozen("#A0A0A8");
+    private static readonly Brush CheckingBrush = _Frozen("#E0A93B");
+    private static readonly BitmapImage ClubIcon = _LoadClubIcon();
+
     private bool _ready;
+    private bool _entranceShown;
     private ServerChoice[] _serverChoices = [];
-    private readonly DispatcherTimer _statusTimer = new() { Interval = TimeSpan.FromSeconds(15) };
+    private readonly DispatcherTimer _statusTimer = new() { Interval = TimeSpan.FromSeconds(30) };
     private readonly ClubServerStatusProbe _statusProbe = new();
     private CancellationTokenSource? _statusCancellation;
-    private int _statusGeneration;
     private bool _statusRefreshRunning;
 
+    public enum ServerState { None, Checking, Online, Offline }
+
+    /// <summary>服务器卡片的视图模型。状态由后台探测更新，界面只做展示。</summary>
     public sealed class ServerChoice(ClubServer server, bool selected) : INotifyPropertyChanged
     {
+        private ServerState _state = server.Id == "none" ? ServerState.None : ServerState.Checking;
+        private ClubServerStatus? _status;
+        private ImageSource? _favicon;
+        private byte[]? _faviconBytes;
+
+        public ClubServer Server => server;
         public string Id => server.Id;
         public string Name => server.Name;
-        public string Detail => server.Id == "none" ? "不自动连接服务器" : server.Address + " · 版本与准入请见入服指南";
+        public ServerState State => _state;
+        public ClubServerStatus? Status => _status;
+
         public bool Selected
         {
             get => selected;
-            set
+            set { if (selected != value) { selected = value; _Raise(); } }
+        }
+
+        public ImageSource? Icon => server.Id == "none" ? null : _favicon ?? ClubIcon;
+        public double IconOpacity => _state == ServerState.Offline && _favicon is null ? 0.45 : 1;
+        public Visibility PlayGlyphVisibility => server.Id == "none" ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility StatusDotVisibility => _state == ServerState.None ? Visibility.Collapsed : Visibility.Visible;
+
+        public Brush StatusBrush => _state switch
+        {
+            ServerState.Online => OnlineBrush,
+            ServerState.Checking => CheckingBrush,
+            _ => OfflineBrush
+        };
+
+        public string StatusText => _state switch
+        {
+            ServerState.None => "不自动连接服务器",
+            ServerState.Checking => "正在检测…",
+            ServerState.Offline => "暂时无法连接",
+            _ => _status!.Latency is long ms and > 0
+                ? $"{_status.OnlinePlayers}/{_status.MaxPlayers} 在线 · {ms} ms"
+                : $"{_status.OnlinePlayers}/{_status.MaxPlayers} 在线"
+        };
+
+        public IReadOnlyList<MotdSpan> Motd => _state == ServerState.Online ? _status!.Motd : Array.Empty<MotdSpan>();
+        public Visibility MotdVisibility => Motd.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+
+        public string Tooltip
+        {
+            get
             {
-                if (selected == value) return;
-                selected = value;
-                PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Selected)));
+                if (server.Id == "none") return "只启动游戏，不自动进入任何服务器。";
+                var lines = new List<string> { $"{server.Name}（{server.Address}）" };
+                if (_state == ServerState.Online)
+                {
+                    if (_status!.VersionName is { } version) lines.Add($"版本：{version}");
+                    var motd = MotdText.ToPlainText(_status.Motd);
+                    if (motd.Length > 0) lines.Add(motd);
+                    if (_status.SampleNames.Count > 0) lines.Add("在线玩家（服务器提供，可能不完整）：" + string.Join("、", _status.SampleNames));
+                }
+                else if (_state == ServerState.Offline) lines.Add("服务器未响应，将在后台自动重试。");
+                lines.Add("服务器状态不代表账户拥有准入资格。");
+                return string.Join("\n", lines);
             }
         }
 
+        /// <summary>在 UI 线程调用；图标须已在后台线程解码并冻结。</summary>
+        public void Apply(ClubServerStatus status, ImageSource? decodedIcon)
+        {
+            _status = status;
+            _state = status.IsKnown ? ServerState.Online : ServerState.Offline;
+            if (status.IsKnown)
+            {
+                // 图标内容未变时保留原对象，避免每次刷新闪烁
+                if (status.FaviconPng is null) { _favicon = null; _faviconBytes = null; }
+                else if (_faviconBytes is null || !_faviconBytes.AsSpan().SequenceEqual(status.FaviconPng))
+                {
+                    _favicon = decodedIcon;
+                    _faviconBytes = decodedIcon is null ? null : status.FaviconPng;
+                }
+            }
+            _RaiseAll();
+        }
+
+        /// <summary>手动刷新时把离线卡片切回“检测中”。</summary>
+        public void MarkChecking()
+        {
+            if (_state != ServerState.Offline) return;
+            _state = ServerState.Checking;
+            _RaiseAll();
+        }
+
+        /// <summary>主题切换后重新计算 MOTD 颜色。</summary>
+        public void RefreshMotd() => _Raise(nameof(Motd));
+
         public event PropertyChangedEventHandler? PropertyChanged;
+        private void _Raise([CallerMemberName] string? name = null) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        private void _RaiseAll() => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
     }
 
     public ClubLaunchPanel()
@@ -49,23 +142,33 @@ public partial class ClubLaunchPanel : UserControl
             IntroCard.Visibility = Config.Preference.Homepage.ClubIntro ? Visibility.Visible : Visibility.Collapsed;
             ServersCard.Visibility = Config.Preference.Homepage.ClubServers ? Visibility.Visible : Visibility.Collapsed;
             var selected = ClubCatalog.FindServer(Config.System.ClubServer);
-            _serverChoices = ClubCatalog.Servers.Select(s => new ServerChoice(s, s.Id == selected.Id)).ToArray();
-            Servers.ItemsSource = _serverChoices;
+            if (_serverChoices.Length == 0)
+            {
+                _serverChoices = ClubCatalog.Servers.Select(s => new ServerChoice(s, s.Id == selected.Id)).ToArray();
+                Servers.ItemsSource = _serverChoices;
+            }
             UpdateDestination(selected);
+            UpdateBadge();
             _ready = true;
-            if (Config.Preference.Homepage.ClubIntro) StartStatusRefresh();
+            ThemeService.ColorModeChanged += _OnColorModeChanged;
+            if (Config.Preference.Homepage.ClubIntro || Config.Preference.Homepage.ClubServers) StartStatusRefresh();
+            if (!_entranceShown)
+            {
+                _entranceShown = true;
+                Dispatcher.BeginInvoke(DispatcherPriority.Loaded, new Action(_PlayEntrance));
+            }
         };
-        _statusTimer.Tick += (_, _) =>
-        {
-            if (_statusCancellation is { } cancellation)
-                _ = RefreshServerStatusesAsync(_statusGeneration, cancellation.Token);
-        };
+        _statusTimer.Tick += (_, _) => _ = RefreshServerStatusesAsync();
         Unloaded += (_, _) =>
         {
             _ready = false;
+            ThemeService.ColorModeChanged -= _OnColorModeChanged;
             StopStatusRefresh();
         };
     }
+
+    private void _OnColorModeChanged(bool isDarkMode, ColorTheme theme)
+        => Dispatcher.BeginInvoke(new Action(() => { foreach (var choice in _serverChoices) choice.RefreshMotd(); }));
 
     private void Server_Checked(object sender, RoutedEventArgs e)
     {
@@ -74,57 +177,105 @@ public partial class ClubLaunchPanel : UserControl
         foreach (var choice in _serverChoices) choice.Selected = choice.Id == server.Id;
         Config.System.ClubServer = server.Id;
         UpdateDestination(server);
-        ClubOnlineCount.Text = server.Id == "none" ? "—" : "未知";
-        ClubOnlineBadge.ToolTip = server.Id == "none"
-            ? "选择服务器后显示该入口的在线数据；两条模组服线路不重复计数。"
-            : "正在读取所选入口；服务器状态不代表账户拥有准入资格。";
-        StartStatusRefresh();
+        UpdateBadge();
+    }
+
+    private void Refresh_Click(object sender, RoutedEventArgs e)
+    {
+        foreach (var choice in _serverChoices) choice.MarkChecking();
+        UpdateBadge();
+        _ = RefreshServerStatusesAsync(force: true);
     }
 
     private void UpdateDestination(ClubServer server) => DestinationHint.Text = server.Id == "none"
-        ? "当前选择：只启动游戏，不自动入服。"
-        : $"启动后前往 {server.Name}。请使用对应实例；版本与准入请向管理员确认。";
+        ? "只启动游戏，不自动入服"
+        : $"启动后自动进入 {server.Name}";
+
+    /// <summary>顶部徽章：选中服务器时显示其人数；只启动游戏时显示社团总在线（两条模组服线路共享玩家，只计一次）。</summary>
+    private void UpdateBadge()
+    {
+        var selected = _serverChoices.FirstOrDefault(c => c.Selected);
+        if (selected is null || selected.Id == "none")
+        {
+            ClubOnlineLabel.Text = "社团在线";
+            var known = _serverChoices.Where(c => c.State == ServerState.Online).Select(c => c.Status!).ToArray();
+            var checking = _serverChoices.Any(c => c.State == ServerState.Checking);
+            if (known.Length == 0)
+            {
+                _SetBadge(checking ? "…" : "—", "", checking ? CheckingBrush : OfflineBrush,
+                    checking ? "正在读取各服务器状态。" : "暂时无法读取社团服务器状态。");
+                return;
+            }
+            var modded = known.Where(s => s.ServerId is "modded" or "modded-alt").Select(s => s.OnlinePlayers!.Value).DefaultIfEmpty(0).Max();
+            var others = known.Where(s => s.ServerId is not ("modded" or "modded-alt")).Sum(s => s.OnlinePlayers!.Value);
+            _SetBadge((modded + others).ToString(), "", OnlineBrush,
+                "各社团服务器在线人数之和；两条模组服线路连接同一服务器，只计一次。");
+            return;
+        }
+
+        ClubOnlineLabel.Text = "所选入口在线";
+        switch (selected.State)
+        {
+            case ServerState.Online:
+                var status = selected.Status!;
+                _SetBadge(status.OnlinePlayers!.Value.ToString(), "/" + status.MaxPlayers, OnlineBrush, selected.Tooltip);
+                break;
+            case ServerState.Checking:
+                _SetBadge("…", "", CheckingBrush, "正在读取所选服务器状态。");
+                break;
+            default:
+                _SetBadge("离线", "", OfflineBrush, "所选服务器暂时无法连接，将在后台自动重试。");
+                break;
+        }
+    }
+
+    private void _SetBadge(string count, string max, Brush dot, string tooltip)
+    {
+        ClubOnlineCount.Text = count;
+        ClubOnlineCount.FontSize = count.Length > 3 && !char.IsDigit(count[0]) ? 16 : 20;
+        ClubOnlineMax.Text = max;
+        ClubOnlineMax.Visibility = string.IsNullOrEmpty(max) ? Visibility.Collapsed : Visibility.Visible;
+        ClubOnlineDot.Fill = dot;
+        ClubOnlineBadge.ToolTip = tooltip;
+    }
 
     private void StartStatusRefresh()
     {
         StopStatusRefresh();
         _statusCancellation = new CancellationTokenSource();
-        var generation = ++_statusGeneration;
         _statusTimer.Start();
-        _ = RefreshServerStatusesAsync(generation, _statusCancellation.Token);
+        _ = RefreshServerStatusesAsync();
     }
 
     private void StopStatusRefresh()
     {
         _statusTimer.Stop();
-        ++_statusGeneration;
         _statusCancellation?.Cancel();
         _statusCancellation?.Dispose();
         _statusCancellation = null;
     }
 
-    private async Task RefreshServerStatusesAsync(int generation, CancellationToken cancellationToken)
+    /// <summary>后台并行探测全部服务器；网络与图标解码都不在 UI 线程上进行。</summary>
+    private async Task RefreshServerStatusesAsync(bool force = false)
     {
-        if (!_ready || generation != _statusGeneration || _statusRefreshRunning)
-            return;
+        if (!_ready || _statusRefreshRunning || _statusCancellation is not { } cancellation) return;
         _statusRefreshRunning = true;
+        if (force) RefreshButton.IsEnabled = false;
+        var token = cancellation.Token;
         try
         {
-            // The two modded routes share a population; never add their counts together.
-            var server = ClubCatalog.FindServer(Config.System.ClubServer);
-            if (string.IsNullOrEmpty(server.Address))
+            var servers = _serverChoices.Select(c => c.Server).ToArray();
+            var results = await Task.Run(async () =>
             {
-                ClubOnlineCount.Text = "—";
-                ClubOnlineBadge.ToolTip = "选择服务器后显示该入口的在线数据；两条模组服线路不重复计数。";
-                return;
-            }
-            var status = await Task.Run(
-                () => _statusProbe.QueryAsync(server, cancellationToken), cancellationToken);
-            if (!_ready || generation != _statusGeneration || cancellationToken.IsCancellationRequested)
-                return;
-            if (Config.System.ClubServer == server.Id) UpdateClubStatus(status);
+                var statuses = await _statusProbe.QueryManyAsync(servers, token).ConfigureAwait(false);
+                return statuses.Select(s => (Status: s, Icon: (ImageSource?)ClubMotd.DecodeIcon(s.FaviconPng))).ToArray();
+            }, token);
+            if (!_ready || token.IsCancellationRequested) return;
+            foreach (var (status, icon) in results)
+                _serverChoices.FirstOrDefault(c => c.Id == status.ServerId)?.Apply(status, icon);
+            UpdateBadge();
         }
-        catch (OperationCanceledException) when (cancellationToken.IsCancellationRequested)
+        catch (OperationCanceledException) when (token.IsCancellationRequested)
         {
         }
         catch (Exception ex)
@@ -133,34 +284,48 @@ public partial class ClubLaunchPanel : UserControl
         }
         finally
         {
-            if (generation == _statusGeneration)
-                _statusRefreshRunning = false;
-            else if (_ready && _statusCancellation is { } cancellation)
-            {
-                _statusRefreshRunning = false;
-                _ = RefreshServerStatusesAsync(_statusGeneration, cancellation.Token);
-            }
-            else
-                _statusRefreshRunning = false;
+            _statusRefreshRunning = false;
+            RefreshButton.IsEnabled = true;
         }
     }
 
-    private void UpdateClubStatus(ClubServerStatus status)
+    /// <summary>卡片依次淡入上移，只播放一次。</summary>
+    private void _PlayEntrance()
     {
-        if (!status.IsKnown)
+        var delay = 0;
+        foreach (var choice in _serverChoices)
         {
-            ClubOnlineCount.Text = "未知";
-            ClubOnlineBadge.ToolTip = "所选服务器入口未响应，在线人数未知。";
-            return;
+            if (Servers.ItemContainerGenerator.ContainerFromItem(choice) is not FrameworkElement container) continue;
+            var translate = new TranslateTransform(0, 10);
+            container.RenderTransform = translate;
+            container.Opacity = 0;
+            var begin = TimeSpan.FromMilliseconds(delay);
+            var ease = new QuadraticEase { EasingMode = EasingMode.EaseOut };
+            container.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(260)) { BeginTime = begin });
+            translate.BeginAnimation(TranslateTransform.YProperty, new DoubleAnimation(10, 0, TimeSpan.FromMilliseconds(320)) { BeginTime = begin, EasingFunction = ease });
+            delay += 60;
         }
-
-        ClubOnlineCount.Text = status.OnlinePlayers!.Value.ToString();
-        var sampleText = status.SampleNames.Count == 0
-            ? "服务器未提供玩家名单。"
-            : "服务器提供的玩家名单（可能不完整）：\n" + string.Join("、", status.SampleNames);
-        ClubOnlineBadge.ToolTip = $"按所选服务器入口返回的人数：{status.OnlinePlayers}/{status.MaxPlayers}\n{sampleText}";
     }
 
     private void ShowHistory_Click(object sender, MouseButtonEventArgs e)
         => ClubUpdates.ShowHistory();
+
+    private static Brush _Frozen(string hex)
+    {
+        var brush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
+        brush.Freeze();
+        return brush;
+    }
+
+    private static BitmapImage _LoadClubIcon()
+    {
+        var image = new BitmapImage();
+        image.BeginInit();
+        image.UriSource = new Uri("pack://application:,,,/Plain Craft Launcher 2;component/Images/Wzbc/club-logo.png");
+        image.DecodePixelWidth = 64;
+        image.CacheOption = BitmapCacheOption.OnLoad;
+        image.EndInit();
+        image.Freeze();
+        return image;
+    }
 }

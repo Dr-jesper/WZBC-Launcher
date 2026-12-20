@@ -24,6 +24,12 @@ public static class ServerAddressResolver
 
     public readonly record struct ResolvedServerAddress(string Host, string? Ip, int Port);
 
+    /// <summary>
+    /// 状态探测端点：TCP 连接 SRV target（ConnectHost），握手包仍写入用户填写的原始主机名
+    /// （HandshakeHost），与原版客户端一致，也让 Velocity 等代理的 forced-host 生效。
+    /// </summary>
+    public readonly record struct StatusEndpoint(string HandshakeHost, string ConnectHost, int Port);
+
     // Minecraft Java 默认端口
     private const int DefaultPort = 25565;
     // Happy Eyeballs 族间启动间隔（降低首包时延）
@@ -74,6 +80,43 @@ public static class ServerAddressResolver
         }
 
         return new HostPortAddress(idnHost, DefaultPort);
+    }
+
+    /// <summary>
+    /// 解析状态探测端点。存在 SRV 记录时连接其 target 与端口；没有 SRV 时连接原始主机。
+    /// 不预解析 IP，DNS 解析交给 Socket.ConnectAsync，以免阻塞调用线程。
+    /// </summary>
+    public static async Task<StatusEndpoint> GetStatusEndpointAsync(
+        string address,
+        CancellationToken cancelToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(address))
+            throw new ArgumentException("服务器地址不能为空", nameof(address));
+
+        cancelToken.ThrowIfCancellationRequested();
+        address = _NormalizeInput(address);
+        var (hostOrIp, portOpt) = _ParseHostAndPort(address);
+        if (portOpt is { } explicitPort)
+        {
+            _ValidatePort(explicitPort);
+            return new StatusEndpoint(hostOrIp, hostOrIp, explicitPort);
+        }
+
+        if (IPAddress.TryParse(hostOrIp, out _))
+            return new StatusEndpoint(hostOrIp, hostOrIp, DefaultPort);
+
+        var idnHost = _ToAsciiIdn(hostOrIp);
+        var srvOrdered = await _QuerySrvOrderedAsync(idnHost, cancelToken).ConfigureAwait(false);
+        cancelToken.ThrowIfCancellationRequested();
+        if (srvOrdered.Count > 0)
+        {
+            var first = srvOrdered[0];
+            _ValidatePort(first.Port);
+            var target = _TrimTrailingDot(first.Target);
+            return new StatusEndpoint(idnHost, string.IsNullOrWhiteSpace(target) ? idnHost : target, first.Port);
+        }
+
+        return new StatusEndpoint(idnHost, idnHost, DefaultPort);
     }
 
     public static async Task<ResolvedServerAddress> GetResolvedServerAddressAsync(string address, CancellationToken cancelToken = default)

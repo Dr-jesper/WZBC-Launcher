@@ -71,6 +71,8 @@ public sealed class SettingsXamlTest
             foreach (var (name, construct) in new (string, Func<FrameworkElement>)[]
             {
                 (nameof(ClubHomeSettings), () => new ClubHomeSettings()),
+                (nameof(ClubLaunchPanel), () => new ClubLaunchPanel()),
+                (nameof(ClubBackdrop), () => new ClubBackdrop()),
                 (nameof(ClubSourceSettings), () => new ClubSourceSettings()),
                 (nameof(ClubSourceCategorySettings), () => new ClubSourceCategorySettings()),
                 (nameof(ClubAria2Settings), () => new ClubAria2Settings()),

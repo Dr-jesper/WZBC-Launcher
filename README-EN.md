@@ -24,7 +24,7 @@
 
 ## Features
 
-- **Club hub**: the home page links the club website, joining guide, changelog, skin site and campus map. You can launch straight into the modded server (two routes) or the campus rebuild server, or just start the game.
+- **Club hub**: the home page links the club website, joining guide, changelog, skin site and campus map. You can launch straight into the modded server (two routes) or the campus rebuild server, or just start the game; each server card shows the live icon, player count, latency and MOTD.
 - **Game and content**: everything inherited from PCL for installing versions and managing mods, modpacks, resource packs and shaders, including mod dependencies. Download source order is configurable and aria2 can be used optionally.
 - **Accounts**: Microsoft, WZBC Skin, LittleSkin, MUA and offline profiles. The account panel puts "verified ownership" and "third-party / offline" in separate groups, so it is clear which identities prove game ownership.
 - **Look**: WZBC club purple (#5F1885) by default, plus two Naiwa themes, all with light and dark modes. Updates or moving the folder keep your chosen theme.
@@ -34,7 +34,7 @@
 
 | Method | What is checked | Status |
 | --- | --- | --- |
-| Microsoft | Minecraft entitlements (`entitlements/mcstore`) and the Java profile are verified at sign-in or session refresh before a launchable session is created | **Unavailable for now**: the Microsoft app is registered, but Minecraft Services access has not been approved |
+| Microsoft | Minecraft entitlements (`entitlements/mcstore`) and the Java profile are verified at sign-in or session refresh before a launchable session is created | Available, using this project's own Microsoft client ID |
 | WZBC Skin / LittleSkin / MUA | The skin-site account and profile are authenticated. **Minecraft ownership is not verified** | Available, can join club servers |
 | Offline | A local name and UUID only. **No identity or ownership check** | Can start local instances that do not require online authentication; not accepted for club server entries |
 

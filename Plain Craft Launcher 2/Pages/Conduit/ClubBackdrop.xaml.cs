@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
@@ -19,17 +20,44 @@ public partial class ClubBackdrop : UserControl
     {
         InitializeComponent();
         Loaded += (_, _) => Refresh();
-        Unloaded += (_, _) => _carousel.Stop();
-        IsVisibleChanged += (_, _) => { if (IsVisible && IsLoaded) Refresh(); else _carousel.Stop(); };
+        Unloaded += (_, _) => Pause();
+        IsVisibleChanged += (_, _) => { if (IsVisible && IsLoaded) Refresh(); else Pause(); };
         _carousel.Tick += (_, _) => ShowNext();
     }
 
     private void Refresh()
     {
         Visibility = Config.Preference.Background.ClubHomeSlideshow ? Visibility.Visible : Visibility.Collapsed;
-        if (!IsVisible) { _carousel.Stop(); return; }
+        if (!IsVisible) { Pause(); return; }
         CurrentImage.Source ??= Picture(_index);
         _carousel.Start();
+        StartBreathing();
+    }
+
+    private void Pause()
+    {
+        _carousel.Stop();
+        // 停止缩放动画，隐藏时不占用渲染线程
+        Zoom.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+        Zoom.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+    }
+
+    /// <summary>
+    /// 极慢的呼吸缩放（1.00→1.04，单程 18 秒）。仅在硬件渲染（Tier 2）下启用，并限制为 24 帧，
+    /// 软件渲染或远程桌面时保持静止，避免模糊层逐帧重绘造成卡顿。
+    /// </summary>
+    private void StartBreathing()
+    {
+        if (RenderCapability.Tier >> 16 < 2) return;
+        var breathe = new DoubleAnimation(1.0, 1.04, TimeSpan.FromSeconds(18))
+        {
+            AutoReverse = true,
+            RepeatBehavior = RepeatBehavior.Forever,
+            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+        };
+        Timeline.SetDesiredFrameRate(breathe, 24);
+        Zoom.BeginAnimation(ScaleTransform.ScaleXProperty, breathe);
+        Zoom.BeginAnimation(ScaleTransform.ScaleYProperty, breathe);
     }
 
     private BitmapImage Picture(int index)
@@ -50,6 +78,13 @@ public partial class ClubBackdrop : UserControl
         PreviousImage.Source = CurrentImage.Source;
         _index = (_index + 1) % Pictures.Length;
         CurrentImage.Source = Picture(_index);
-        CurrentImage.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromSeconds(1.2)));
+        // 新图在旧图之上淡入，旧图保持不透明，交叉过程中不会露出底色闪烁
+        PreviousImage.Opacity = 1;
+        var fade = new DoubleAnimation(0, 1, TimeSpan.FromSeconds(1.6))
+        {
+            EasingFunction = new SineEase { EasingMode = EasingMode.EaseInOut }
+        };
+        Timeline.SetDesiredFrameRate(fade, 30);
+        CurrentImage.BeginAnimation(OpacityProperty, fade);
     }
 }

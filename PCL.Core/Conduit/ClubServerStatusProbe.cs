@@ -19,6 +19,15 @@ public sealed record ClubServerStatus(
 {
     public IReadOnlyList<string> SampleNames { get; init; } = Array.Empty<string>();
 
+    /// <summary>已解析的 MOTD 样式片段；未知或离线时为空。</summary>
+    public IReadOnlyList<MotdSpan> Motd { get; init; } = Array.Empty<MotdSpan>();
+
+    /// <summary>已校验的 PNG 图标字节；服务器未提供或格式无效时为 null。</summary>
+    public byte[]? FaviconPng { get; init; }
+
+    /// <summary>服务器报告的版本名（可能含代理名称）。</summary>
+    public string? VersionName { get; init; }
+
     public bool IsKnown => OnlinePlayers.HasValue && MaxPlayers.HasValue;
 
     public string PlayerSummary => ServerId == "none"
@@ -36,7 +45,10 @@ public sealed record ClubServerStatus(
 
         var status = new ClubServerStatus(server.Id, server.Address, players.Online, players.Max, result.Latency)
         {
-            SampleNames = _GetSampleNames(players.Samples)
+            SampleNames = _GetSampleNames(players.Samples),
+            Motd = result.RawDescription is { } raw ? MotdText.Parse(raw) : MotdText.ParseLegacy(result.Description),
+            FaviconPng = ServerFavicon.TryDecode(result.Favicon),
+            VersionName = string.IsNullOrWhiteSpace(result.Version?.Name) ? null : result.Version.Name.Trim()
         };
         return status;
     }
@@ -83,28 +95,32 @@ public sealed record ClubServerStatus(
 }
 
 /// <summary>
-/// 查询社团公开服务器状态。每次查询都按原始主机名创建 Minecraft status ping，
+/// 查询社团公开服务器状态。存在 SRV 记录时 TCP 连接 SRV target，握手包仍写入原始主机名，
 /// 让 Velocity 等 forced-host 配置收到正确的握手主机名。
 /// </summary>
 public sealed class ClubServerStatusProbe
 {
     public const int DefaultPort = 25565;
-    public const int DefaultTimeoutMilliseconds = 3000;
+    /// <summary>社团入口经 frp 等内网穿透转发，首包往返常在 0.5 秒以上，留足余量。</summary>
+    public const int DefaultTimeoutMilliseconds = 6000;
 
     private readonly int _timeoutMilliseconds;
-    private readonly Func<string, CancellationToken, Task<ServerAddressResolver.HostPortAddress>> _resolveAddress;
-    private readonly Func<string, string?, int, int, IMcPingService> _createPing;
+    private readonly Func<string, CancellationToken, Task<ServerAddressResolver.StatusEndpoint>> _resolveAddress;
+    private readonly Func<string, string, int, int, IMcPingService> _createPing;
 
+    /// <param name="timeoutMilliseconds">单次查询（含 DNS）的总超时。</param>
+    /// <param name="resolveAddress">解析状态端点；默认查询 SRV 并连接其 target。</param>
+    /// <param name="createPing">按（握手主机、连接主机、端口、超时）创建探测服务。</param>
     public ClubServerStatusProbe(
         int timeoutMilliseconds = DefaultTimeoutMilliseconds,
-        Func<string, CancellationToken, Task<ServerAddressResolver.HostPortAddress>>? resolveAddress = null,
-        Func<string, string?, int, int, IMcPingService>? createPing = null)
+        Func<string, CancellationToken, Task<ServerAddressResolver.StatusEndpoint>>? resolveAddress = null,
+        Func<string, string, int, int, IMcPingService>? createPing = null)
     {
         if (timeoutMilliseconds <= 0) throw new ArgumentOutOfRangeException(nameof(timeoutMilliseconds));
         _timeoutMilliseconds = timeoutMilliseconds;
-        _resolveAddress = resolveAddress ?? ServerAddressResolver.GetOriginalHostPortAsync;
-        _createPing = createPing ?? ((host, ip, port, timeout) =>
-            McPingServiceFactory.CreateServiceByHost(host, port, timeout));
+        _resolveAddress = resolveAddress ?? ServerAddressResolver.GetStatusEndpointAsync;
+        _createPing = createPing ?? ((handshakeHost, connectHost, port, timeout) =>
+            McPingServiceFactory.CreateServiceByHost(handshakeHost, connectHost, port, timeout));
     }
 
     /// <summary>查询单个服务器；无地址的 none 入口不会发起网络请求。</summary>
@@ -121,11 +137,11 @@ public sealed class ClubServerStatusProbe
         var probeToken = linkedCancellation.Token;
         try
         {
-            var resolved = await _resolveAddress(server.Address, probeToken).ConfigureAwait(false);
+            var endpoint = await _resolveAddress(server.Address, probeToken).ConfigureAwait(false);
             probeToken.ThrowIfCancellationRequested();
-            // SRV resolution supplies only the port. Keep the original address for both TCP
-            // connection and handshake so a proxy can apply its forced-host routing.
-            using var ping = _createPing(resolved.Host, null, resolved.Port, _timeoutMilliseconds);
+            // Connect to the SRV target (the original host may not even have an A record),
+            // but keep the original host in the handshake so forced-host routing still works.
+            using var ping = _createPing(endpoint.HandshakeHost, endpoint.ConnectHost, endpoint.Port, _timeoutMilliseconds);
             // The home status card only needs the status response.  Modern proxies may close
             // immediately after status and do not promise a pong; keep the existing full ping
             // behavior for injected/legacy implementations used by other callers and tests.

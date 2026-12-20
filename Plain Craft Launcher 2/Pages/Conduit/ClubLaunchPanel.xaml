@@ -21,31 +21,85 @@
     </ControlTemplate></Setter.Value>
    </Setter>
   </Style>
+  <QuadraticEase x:Key="CardEase" EasingMode="EaseOut" />
   <Style x:Key="DestinationButton" TargetType="RadioButton">
    <Setter Property="Foreground" Value="{DynamicResource ColorBrushGray1}" />
    <Setter Property="Background" Value="{DynamicResource ColorBrushWhite}" />
    <Setter Property="BorderBrush" Value="{DynamicResource ColorBrushGray6}" />
    <Setter Property="Cursor" Value="Hand" />
    <Setter Property="Margin" Value="0,0,8,8" />
-   <Setter Property="MinHeight" Value="70" />
+   <Setter Property="MinHeight" Value="76" />
+   <Setter Property="FocusVisualStyle" Value="{x:Null}" />
    <Setter Property="Template">
     <Setter.Value>
      <ControlTemplate TargetType="RadioButton">
-      <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="7" Padding="12,10">
-       <Grid>
+      <!-- Only transforms and opacity are animated: cheap with or without hardware acceleration. -->
+      <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5">
+       <Grid.RenderTransform><TranslateTransform x:Name="Lift" /></Grid.RenderTransform>
+       <Border x:Name="Shadow" CornerRadius="8" Background="{DynamicResource ColorBrush2}" Opacity="0" Margin="2,3,2,-2" />
+       <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="8" />
+       <Border x:Name="SelectedFill" Background="{DynamicResource ColorBrush8}" CornerRadius="8" Opacity="0" />
+       <Border x:Name="HoverRing" BorderBrush="{DynamicResource ColorBrush3}" BorderThickness="1" CornerRadius="8" Opacity="0" />
+       <Border x:Name="SelectedRing" BorderBrush="{DynamicResource ColorBrush2}" BorderThickness="2" CornerRadius="8" Opacity="0" />
+       <Grid Margin="12,10,10,10">
         <ContentPresenter Margin="0,0,18,0" VerticalAlignment="Center" />
-        <TextBlock x:Name="Tick" Text="✓" Visibility="Collapsed" FontWeight="Bold" Foreground="{DynamicResource ColorBrush2}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+        <Border x:Name="Tick" Width="18" Height="18" CornerRadius="9" Background="{DynamicResource ColorBrush2}" HorizontalAlignment="Right" VerticalAlignment="Top"
+                Opacity="0" RenderTransformOrigin="0.5,0.5">
+         <Border.RenderTransform><ScaleTransform x:Name="TickScale" ScaleX="0.6" ScaleY="0.6" /></Border.RenderTransform>
+         <TextBlock Text="✓" FontSize="11" FontWeight="Bold" Foreground="{DynamicResource ColorBrushWhite}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
        </Grid>
-      </Border>
+      </Grid>
       <ControlTemplate.Triggers>
-       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource ColorBrush3}" /></Trigger>
-       <Trigger Property="IsChecked" Value="True">
-        <Setter TargetName="Frame" Property="Background" Value="{DynamicResource ColorBrush8}" />
-        <Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource ColorBrush2}" />
-        <Setter TargetName="Frame" Property="BorderThickness" Value="2" />
-        <Setter TargetName="Tick" Property="Visibility" Value="Visible" />
+       <Trigger Property="IsMouseOver" Value="True">
+        <Trigger.EnterActions>
+         <BeginStoryboard>
+          <Storyboard>
+           <DoubleAnimation Storyboard.TargetName="Lift" Storyboard.TargetProperty="Y" To="-2" Duration="0:0:0.16" EasingFunction="{StaticResource CardEase}" />
+           <DoubleAnimation Storyboard.TargetName="HoverRing" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.16" />
+           <DoubleAnimation Storyboard.TargetName="Shadow" Storyboard.TargetProperty="Opacity" To="0.12" Duration="0:0:0.16" />
+          </Storyboard>
+         </BeginStoryboard>
+        </Trigger.EnterActions>
+        <Trigger.ExitActions>
+         <BeginStoryboard>
+          <Storyboard>
+           <DoubleAnimation Storyboard.TargetName="Lift" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.2" EasingFunction="{StaticResource CardEase}" />
+           <DoubleAnimation Storyboard.TargetName="HoverRing" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" />
+           <DoubleAnimation Storyboard.TargetName="Shadow" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" />
+          </Storyboard>
+         </BeginStoryboard>
+        </Trigger.ExitActions>
        </Trigger>
-       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Frame" Property="BorderBrush" Value="{DynamicResource ColorBrush2}" /></Trigger>
+       <Trigger Property="IsChecked" Value="True">
+        <Trigger.EnterActions>
+         <BeginStoryboard>
+          <Storyboard>
+           <DoubleAnimation Storyboard.TargetName="SelectedFill" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.22" />
+           <DoubleAnimation Storyboard.TargetName="SelectedRing" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.22" />
+           <DoubleAnimation Storyboard.TargetName="Tick" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18" />
+           <DoubleAnimation Storyboard.TargetName="TickScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.28">
+            <DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.5" /></DoubleAnimation.EasingFunction>
+           </DoubleAnimation>
+           <DoubleAnimation Storyboard.TargetName="TickScale" Storyboard.TargetProperty="ScaleY" To="1" Duration="0:0:0.28">
+            <DoubleAnimation.EasingFunction><BackEase EasingMode="EaseOut" Amplitude="0.5" /></DoubleAnimation.EasingFunction>
+           </DoubleAnimation>
+          </Storyboard>
+         </BeginStoryboard>
+        </Trigger.EnterActions>
+        <Trigger.ExitActions>
+         <BeginStoryboard>
+          <Storyboard>
+           <DoubleAnimation Storyboard.TargetName="SelectedFill" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" />
+           <DoubleAnimation Storyboard.TargetName="SelectedRing" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" />
+           <DoubleAnimation Storyboard.TargetName="Tick" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.12" />
+           <DoubleAnimation Storyboard.TargetName="TickScale" Storyboard.TargetProperty="ScaleX" To="0.6" Duration="0:0:0.12" />
+           <DoubleAnimation Storyboard.TargetName="TickScale" Storyboard.TargetProperty="ScaleY" To="0.6" Duration="0:0:0.12" />
+          </Storyboard>
+         </BeginStoryboard>
+        </Trigger.ExitActions>
+       </Trigger>
+       <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="HoverRing" Property="Opacity" Value="1" /></Trigger>
       </ControlTemplate.Triggers>
      </ControlTemplate>
     </Setter.Value>
@@ -57,10 +111,14 @@
    <StackPanel Margin="20,18">
     <DockPanel>
      <Border x:Name="ClubOnlineBadge" DockPanel.Dock="Right" Margin="12,0,0,0" Padding="10,4" Background="{DynamicResource ColorBrush8}" CornerRadius="6"
-             ToolTip="选择服务器后显示该入口返回的在线数据。">
+             ToolTip="正在读取服务器状态。">
       <StackPanel>
-       <TextBlock Text="所选入口在线" FontSize="11" HorizontalAlignment="Center" Opacity="0.75" />
-       <TextBlock x:Name="ClubOnlineCount" Text="未知" FontSize="20" FontWeight="SemiBold" HorizontalAlignment="Center" />
+       <TextBlock x:Name="ClubOnlineLabel" Text="所选入口在线" FontSize="11" HorizontalAlignment="Center" Opacity="0.75" />
+       <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+        <Ellipse x:Name="ClubOnlineDot" Width="8" Height="8" Margin="0,2,6,0" VerticalAlignment="Center" Fill="#9A9A9A" />
+        <TextBlock x:Name="ClubOnlineCount" Text="…" FontSize="20" FontWeight="SemiBold" />
+        <TextBlock x:Name="ClubOnlineMax" FontSize="11" Opacity="0.65" VerticalAlignment="Bottom" Margin="2,0,0,3" />
+       </StackPanel>
       </StackPanel>
      </Border>
      <Image Source="/Plain Craft Launcher 2;component/Images/Wzbc/club-logo.png" Width="48" Height="48" Margin="0,0,12,0" RenderOptions.BitmapScalingMode="NearestNeighbor" />
@@ -80,21 +138,44 @@
    </StackPanel>
   </local:MyCard>
   <local:MyCard x:Name="ServersCard" Title="启动后前往" Margin="0,0,0,15">
-   <StackPanel Margin="20,40,12,18">
+   <StackPanel Margin="20,40,12,14">
     <ItemsControl x:Name="Servers">
      <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
      <ItemsControl.ItemTemplate><DataTemplate>
       <RadioButton GroupName="ClubDestination" Tag="{Binding Id}" IsChecked="{Binding Selected, Mode=TwoWay}" Checked="Server_Checked"
-                   Style="{StaticResource DestinationButton}" AutomationProperties.Name="{Binding Name}">
-       <StackPanel>
-        <TextBlock Text="{Binding Name}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" />
-        <TextBlock Text="{Binding Detail}" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap" Opacity="0.75" />
-       </StackPanel>
+                   Style="{StaticResource DestinationButton}" AutomationProperties.Name="{Binding Name}" ToolTip="{Binding Tooltip}">
+       <Grid>
+        <Grid.ColumnDefinitions>
+         <ColumnDefinition Width="Auto" />
+         <ColumnDefinition />
+        </Grid.ColumnDefinitions>
+        <Border Width="40" Height="40" CornerRadius="7" Background="{DynamicResource ColorBrush8}" VerticalAlignment="Top" Margin="0,1,10,0">
+         <Grid>
+          <Image Source="{Binding Icon}" Width="40" Height="40" Opacity="{Binding IconOpacity}" RenderOptions.BitmapScalingMode="NearestNeighbor">
+           <Image.Clip><RectangleGeometry Rect="0,0,40,40" RadiusX="7" RadiusY="7" /></Image.Clip>
+          </Image>
+          <TextBlock Text="▶" FontSize="16" Foreground="{DynamicResource ColorBrush2}" HorizontalAlignment="Center" VerticalAlignment="Center"
+                     Visibility="{Binding PlayGlyphVisibility}" />
+         </Grid>
+        </Border>
+        <StackPanel Grid.Column="1">
+         <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+         <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+          <Ellipse Width="7" Height="7" Fill="{Binding StatusBrush}" VerticalAlignment="Center" Margin="0,1,5,0" Visibility="{Binding StatusDotVisibility}" />
+          <TextBlock Text="{Binding StatusText}" FontSize="11" Opacity="0.8" TextTrimming="CharacterEllipsis" />
+         </StackPanel>
+         <TextBlock local:ClubMotd.Spans="{Binding Motd}" FontSize="11" Margin="0,4,0,0" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                    LineStackingStrategy="BlockLineHeight" LineHeight="15" MaxHeight="30" Visibility="{Binding MotdVisibility}" />
+        </StackPanel>
+       </Grid>
       </RadioButton>
      </DataTemplate></ItemsControl.ItemTemplate>
     </ItemsControl>
-    <TextBlock x:Name="DestinationHint" FontWeight="SemiBold" Foreground="{DynamicResource ColorBrush2}" TextWrapping="Wrap" Margin="0,3,8,7" />
-
+    <DockPanel Margin="0,2,8,2">
+     <Button x:Name="RefreshButton" DockPanel.Dock="Right" Content="↻ 刷新" Click="Refresh_Click" Style="{StaticResource ClubActionButton}" Padding="10,3" FontSize="11"
+             ToolTip="重新查询服务器状态（每 30 秒自动刷新）" />
+     <TextBlock x:Name="DestinationHint" FontWeight="SemiBold" Foreground="{DynamicResource ColorBrush2}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+    </DockPanel>
    </StackPanel>
   </local:MyCard>
  </StackPanel>

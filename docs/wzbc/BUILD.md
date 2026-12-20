@@ -52,4 +52,4 @@ GitHub Actions 只做 BuildOnly 和离线测试，仅上传测试报告，不会
 
 ## 账号说明
 
-Microsoft 登录由 MicrosoftProvider 完成游戏权益（`entitlements/mcstore`）和 Java 档案核验后才建立可启动会话。Microsoft 应用已注册，但 Minecraft Services 尚未批准，所以当前 Microsoft 登录不可用。皮肤站和离线角色按 [ACCOUNT-ADMISSION.md](ACCOUNT-ADMISSION.md) 与实例规则启动，不核验 Minecraft 所有权。
+Microsoft 登录由 MicrosoftProvider 完成游戏权益（`entitlements/mcstore`）和 Java 档案核验后才建立可启动会话。Minecraft Services 已批准本项目自有 Client ID；构建时需通过 `PCL_MS_CLIENT_ID` 注入，否则该构建不启用 Microsoft 登录。皮肤站和离线角色按 [ACCOUNT-ADMISSION.md](ACCOUNT-ADMISSION.md) 与实例规则启动，不核验 Minecraft 所有权。

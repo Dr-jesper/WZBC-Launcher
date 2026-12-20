@@ -7,7 +7,11 @@
    <Setter Property="Template">
     <Setter.Value><ControlTemplate TargetType="Button">
      <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="{TemplateBinding Padding}">
-      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="4,0">
+       <ContentPresenter.Resources>
+        <Style TargetType="TextBlock"><Setter Property="TextTrimming" Value="CharacterEllipsis" /></Style>
+       </ContentPresenter.Resources>
+      </ContentPresenter>
      </Border>
      <ControlTemplate.Triggers>
       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Frame" Property="Background" Value="{DynamicResource ColorBrush8}" /></Trigger>
@@ -39,8 +43,8 @@
   </DockPanel>
   <UniformGrid Columns="3" Margin="0,0,0,6">
    <Button x:Name="WzbcButton" Content="WZBC (0)" ToolTip="WZBC Skin 社团皮肤站" Tag="wzbc" Click="Provider_Click" Style="{StaticResource ClubActionButton}" Height="32" Margin="0,0,3,0" FontSize="11" />
-   <Button x:Name="LittleButton" Content="LittleSkin (0)" Tag="littleskin" Click="Provider_Click" Style="{StaticResource ClubActionButton}" Height="32" Margin="0,0,3,0" FontSize="11" />
-   <Button x:Name="MuaButton" Content="MUA (0)" Tag="mua" Click="Provider_Click" Style="{StaticResource ClubActionButton}" Height="32" FontSize="11" />
+   <Button x:Name="LittleButton" Content="LittleSkin (0)" ToolTip="LittleSkin 皮肤站" Tag="littleskin" Click="Provider_Click" Style="{StaticResource ClubActionButton}" Height="32" Margin="0,0,3,0" FontSize="11" />
+   <Button x:Name="MuaButton" Content="MUA (0)" ToolTip="MUA Union 联合认证" Tag="mua" Click="Provider_Click" Style="{StaticResource ClubActionButton}" Height="32" FontSize="11" />
   </UniformGrid>
   <DockPanel Margin="0,4,0,4">
    <Button x:Name="AllButton" Content="全部" Tag="all" Click="Provider_Click" DockPanel.Dock="Right" Style="{StaticResource ClubActionButton}" Padding="8,2" FontSize="11"

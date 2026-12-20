@@ -26,13 +26,13 @@ public class ClubServerStatusProbeTest
             resolveAddress: (host, _) =>
             {
                 resolvedHosts.Add(host);
-                return Task.FromResult(new ServerAddressResolver.HostPortAddress(
-                    host, 25565));
+                return Task.FromResult(new ServerAddressResolver.StatusEndpoint(
+                    host, host, 25565));
             },
-            createPing: (host, ip, _, _) =>
+            createPing: (host, connect, _, _) =>
             {
                 pingHosts.Add(host);
-                pingIps.Add(ip ?? "<none>");
+                pingIps.Add(connect == host ? "<none>" : connect);
                 return new FakePingService(new McPingResult(
                     new McPingVersionResult("1.21.1", 772),
                     new McPingPlayerResult(5, 7, []),
@@ -61,7 +61,7 @@ public class ClubServerStatusProbeTest
     {
         var probe = new ClubServerStatusProbe(
             resolveAddress: (host, _) => Task.FromResult(
-                new ServerAddressResolver.HostPortAddress(host, 25565)),
+                new ServerAddressResolver.StatusEndpoint(host, host, 25565)),
             createPing: (_, _, _, _) => new FakePingService(null));
 
         var status = await probe.QueryAsync(new ClubServer("smp", "SMP", "smp.shoumc.com"));
@@ -73,28 +73,62 @@ public class ClubServerStatusProbeTest
     }
 
     [TestMethod]
-    public async Task StatusProbeDoesNotNeedResolvedIp()
+    public async Task ProbeConnectsToSrvTargetButHandshakesWithOriginalHost()
     {
-        string? passedIp = "sentinel";
-        string? passedHost = null;
+        // Regression: the club SRV records point at a different relay host (the original
+        // host may have no A record). Connecting to the original host showed "unknown".
+        string? handshakeHost = null;
+        string? connectHost = null;
         var passedPort = 0;
         var probe = new ClubServerStatusProbe(
             resolveAddress: (host, _) => Task.FromResult(
-                new ServerAddressResolver.HostPortAddress(host, 25565)),
-            createPing: (host, ip, port, _) =>
+                new ServerAddressResolver.StatusEndpoint(host, "relay.example.net", 62407)),
+            createPing: (handshake, connect, port, _) =>
             {
-                passedHost = host;
-                passedIp = ip;
+                handshakeHost = handshake;
+                connectHost = connect;
                 passedPort = port;
-                return new FakePingService(null);
+                return new FakePingService(new McPingResult(
+                    new McPingVersionResult("Velocity 1.20.1", 763),
+                    new McPingPlayerResult(100, 3, []),
+                    "", null, 40, null, null));
             });
 
-        var status = await probe.QueryAsync(new ClubServer("smp", "SMP", "smp.shoumc.com"));
+        var status = await probe.QueryAsync(new ClubServer("modded", "Modded", "mc.example.org"));
 
-        Assert.IsFalse(status.IsKnown);
-        Assert.AreEqual("smp.shoumc.com", passedHost);
-        Assert.IsNull(passedIp);
-        Assert.AreEqual(25565, passedPort);
+        Assert.IsTrue(status.IsKnown);
+        Assert.AreEqual("mc.example.org", handshakeHost);
+        Assert.AreEqual("relay.example.net", connectHost);
+        Assert.AreEqual(62407, passedPort);
+        Assert.AreEqual("Velocity 1.20.1", status.VersionName);
+    }
+
+    [TestMethod]
+    public void StatusCarriesParsedMotdAndValidatedFavicon()
+    {
+        var server = new ClubServer("modded", "Modded", "mc.example.org");
+        var png = Convert.ToBase64String(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 1, 2, 3 });
+        var result = new McPingResult(
+            new McPingVersionResult("1.20.1", 763),
+            new McPingPlayerResult(20, 1, []),
+            "§aflattened", "data:image/png;base64," + png, 30, null, null)
+        {
+            RawDescription = System.Text.Json.Nodes.JsonNode.Parse("""{"text":"","extra":[{"text":"Hi","color":"#F5E9FF","bold":true}]}""")
+        };
+
+        var status = ClubServerStatus.FromResult(server, result);
+
+        Assert.AreEqual(1, status.Motd.Count);
+        Assert.AreEqual("Hi", status.Motd[0].Text);
+        Assert.AreEqual("#F5E9FF", status.Motd[0].Color);
+        Assert.IsTrue(status.Motd[0].Bold);
+        Assert.IsNotNull(status.FaviconPng);
+        Assert.AreEqual(11, status.FaviconPng!.Length);
+
+        var legacyOnly = ClubServerStatus.FromResult(server, result with { RawDescription = null, Favicon = "data:image/png;base64,@@@" });
+        Assert.AreEqual("flattened", legacyOnly.Motd[0].Text);
+        Assert.AreEqual("#55FF55", legacyOnly.Motd[0].Color);
+        Assert.IsNull(legacyOnly.FaviconPng);
     }
 
     [TestMethod]
@@ -122,11 +156,11 @@ public class ClubServerStatusProbeTest
     [TestMethod]
     public async Task OverallTimeoutReturnsUnknownButCallerCancellationPropagates()
     {
-        static async Task<ServerAddressResolver.HostPortAddress> WaitForCancellation(
+        static async Task<ServerAddressResolver.StatusEndpoint> WaitForCancellation(
             string host, CancellationToken cancellationToken)
         {
             await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
-            return new ServerAddressResolver.HostPortAddress(host, 25565);
+            return new ServerAddressResolver.StatusEndpoint(host, host, 25565);
         }
 
         var probe = new ClubServerStatusProbe(timeoutMilliseconds: 20, resolveAddress: WaitForCancellation);

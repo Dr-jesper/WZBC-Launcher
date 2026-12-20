@@ -1,4 +1,4 @@
-using System.Buffers.Binary;
+﻿using System.Buffers.Binary;
 using PCL.Core.App.Localization;
 using PCL.Core.Link.McPing.Model;
 using PCL.Core.Logging;
@@ -74,6 +74,18 @@ public class McPingService : IMcPingService
         _timeout = timeout;
     }
 
+    internal McPingService(string handshakeHost, string connectHost, int port, int timeout)
+    {
+        if (string.IsNullOrWhiteSpace(handshakeHost)) throw new ArgumentException("主机名不能为空。", nameof(handshakeHost));
+        if (string.IsNullOrWhiteSpace(connectHost)) throw new ArgumentException("主机名不能为空。", nameof(connectHost));
+        if (port is < 1 or > 65535) throw new ArgumentOutOfRangeException(nameof(port));
+
+        _endpoint = new IPEndPoint(IPAddress.None, port);
+        _host = handshakeHost;
+        _connectHost = connectHost;
+        _timeout = timeout;
+    }
+
     /// <summary>
     /// 执行现代Minecraft协议的服务器探测
     /// </summary>
@@ -136,6 +148,7 @@ public class McPingService : IMcPingService
             await stream.WriteAsync(handshakePacket, linkedCts.Token);
             LogWrapper.Debug(ModuleName, $"Handshake sent, packet length: {handshakePacket.Length}");
 
+            var statusSentAt = System.Diagnostics.Stopwatch.GetTimestamp();
             await stream.WriteAsync(statusPacket, linkedCts.Token);
             LogWrapper.Debug(ModuleName, $"Status sent, packet length: {statusPacket.Length}");
 
@@ -149,6 +162,9 @@ public class McPingService : IMcPingService
             }
 
             (statusPayload, latency) = await _ReadStatusPayloadAsync(stream, linkedCts.Token, waitForPong);
+            // 仅 status 模式不等待 pong：以 status 请求到响应完成的往返时间作为延迟
+            if (!waitForPong)
+                latency = (long)System.Diagnostics.Stopwatch.GetElapsedTime(statusSentAt).TotalMilliseconds;
         }
         catch (OperationCanceledException)
         {
@@ -186,8 +202,15 @@ public class McPingService : IMcPingService
 
         LogWrapper.Debug(ModuleName, resJsonDebug.ToJsonString());
 #endif
+        // 保留原始组件树（含 RGB 颜色），供需要完整 MOTD 渲染的调用方使用
+        var rawDescription = retJson["description"]?.DeepClone();
         // 先处理Description字段，将其转换为字符串形式
-        if (retJson["description"] is JsonObject descObj)
+        if (retJson["description"] is JsonArray descArray)
+        {
+            // 组件数组等价于以空 text 为根、数组为 extra 的组件
+            retJson["description"] = _ConvertJNodeToMcString(new JsonObject { ["text"] = "", ["extra"] = descArray.DeepClone() });
+        }
+        else if (retJson["description"] is JsonObject descObj)
         {
             retJson["description"] = _ConvertJNodeToMcString(descObj);
         }
@@ -198,7 +221,8 @@ public class McPingService : IMcPingService
 
         response = response with
         {
-            Latency = latency
+            Latency = latency,
+            RawDescription = rawDescription
         };
 
         return response;

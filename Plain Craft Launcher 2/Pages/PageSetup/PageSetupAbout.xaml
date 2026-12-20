@@ -137,7 +137,7 @@
                         <TextBlock Grid.Row="1" Text="联系" Opacity="0.6" />
                         <TextBlock Grid.Row="1" Grid.Column="1" Text="1175234170@qq.com" />
                         <TextBlock Grid.Row="2" Text="账号" Opacity="0.6" />
-                        <TextBlock Grid.Row="2" Grid.Column="1" Text="Microsoft 正版登录会在登录或刷新时核验游戏权益，目前因 Minecraft Services 尚未批准而不可用。皮肤站与离线角色可以启动游戏，但不核验 Minecraft 所有权。" />
+                        <TextBlock Grid.Row="2" Grid.Column="1" Text="Microsoft 正版登录在登录或刷新会话时核验 Minecraft 所有权（游戏权益与 Java 档案）。皮肤站与离线角色可以启动游戏，但不核验 Minecraft 所有权。" />
                         <TextBlock Grid.Row="3" Text="许可" Opacity="0.6" />
                         <TextBlock Grid.Row="3" Grid.Column="1" Text="启动器界面目录保留 PCL 分发有限许可；其他代码及依赖按各自许可处理，详见随附许可文件。" />
                         <TextBlock Grid.Row="4" Text="来源" Opacity="0.6" />

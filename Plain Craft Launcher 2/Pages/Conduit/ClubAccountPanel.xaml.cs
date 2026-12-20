@@ -72,6 +72,11 @@ public partial class ClubAccountPanel : UserControl
         MuaButton.Content = $"MUA ({profiles.Count(p => Provider(p) == "mua")})";
         LittleButton.Content = $"LittleSkin ({profiles.Count(p => Provider(p) == "littleskin")})";
         MicrosoftButton.Content = $"Microsoft ({profiles.Count(p => Provider(p) == "microsoft")})";
+        static string Hint(string name, string note, int count) => $"{name} · {count} 个角色\n{note}";
+        WzbcButton.ToolTip = Hint("WZBC Skin 社团皮肤站", "第三方认证，不核验 Minecraft 所有权", profiles.Count(p => Provider(p) == "wzbc"));
+        LittleButton.ToolTip = Hint("LittleSkin 皮肤站", "第三方认证，不核验 Minecraft 所有权", profiles.Count(p => Provider(p) == "littleskin"));
+        MuaButton.ToolTip = Hint("MUA Union 联合认证", "第三方认证，不核验 Minecraft 所有权", profiles.Count(p => Provider(p) == "mua"));
+        MicrosoftButton.ToolTip = Hint("Microsoft 正版", "登录或刷新时核验 Minecraft 所有权", profiles.Count(p => Provider(p) == "microsoft"));
         var filtered = _filter == "all" ? profiles : profiles.Where(p => Provider(p) == _filter).ToArray();
         _suppressAccountSelection = true;
         try

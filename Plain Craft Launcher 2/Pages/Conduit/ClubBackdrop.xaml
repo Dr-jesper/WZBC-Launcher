@@ -4,7 +4,8 @@
  IsHitTestVisible="False" Focusable="False" ClipToBounds="True">
  <Grid>
   <!-- Campus photos stay recognisable: light blur only softens pixel noise behind the cards. -->
-  <Grid Margin="-12" Opacity="0.9">
+  <Grid Margin="-12" Opacity="0.9" RenderTransformOrigin="0.5,0.5">
+   <Grid.RenderTransform><ScaleTransform x:Name="Zoom" /></Grid.RenderTransform>
    <Grid.Effect><BlurEffect Radius="5" RenderingBias="Performance" /></Grid.Effect>
    <Image x:Name="PreviousImage" Stretch="UniformToFill" />
    <Image x:Name="CurrentImage" Stretch="UniformToFill" />

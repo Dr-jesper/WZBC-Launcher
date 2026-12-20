@@ -53,6 +53,14 @@ public static class McPingServiceFactory
     }
 
     /// <summary>
+    /// 连接 <paramref name="connectHost"/>（如 SRV target），握手包写入 <paramref name="handshakeHost"/>。
+    /// </summary>
+    public static McPingService CreateServiceByHost(string handshakeHost, string connectHost, int port, int timeout)
+    {
+        return new McPingService(handshakeHost, connectHost, port, timeout);
+    }
+
+    /// <summary>
     /// 创建旧版协议探测服务
     /// </summary>
     /// <param name="endpoint">服务器端点</param>
