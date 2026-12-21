@@ -1,5 +1,10 @@
 name: Shared Desktop migration
 
+# Manual only for now. The cross-platform foundation still depends on
+# scripts that have not been ported from SHOU-Launcher yet
+# (scripts/conduit/Publish-Desktop.ps1, Build-Shared.ps1 and
+# test_release_pipeline.py), and the macOS signing secrets are not set up
+# in this repository. Re-enable push/pull_request once those exist.
 on:
   workflow_dispatch:
     inputs:
@@ -35,10 +40,6 @@ on:
         required: false
       MACOS_SIGNING_PASSWORD:
         required: false
-  pull_request:
-    branches: [dev, main]
-  push:
-    branches: [dev, main, features/macos-arm64, features/windows-parity]
 
 permissions:
   contents: read
