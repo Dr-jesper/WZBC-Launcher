@@ -4,14 +4,14 @@
  IsHitTestVisible="False" Focusable="False" ClipToBounds="True">
  <Grid>
   <!-- Campus photos stay recognisable: light blur only softens pixel noise behind the cards. -->
-  <Grid Margin="-12" Opacity="0.9" RenderTransformOrigin="0.5,0.5">
+  <Grid Margin="-12" Opacity="0.95" RenderTransformOrigin="0.5,0.5">
    <Grid.RenderTransform><ScaleTransform x:Name="Zoom" /></Grid.RenderTransform>
-   <Grid.Effect><BlurEffect Radius="5" RenderingBias="Performance" /></Grid.Effect>
+   <Grid.Effect><BlurEffect Radius="2.5" RenderingBias="Performance" /></Grid.Effect>
    <Image x:Name="PreviousImage" Stretch="UniformToFill" />
    <Image x:Name="CurrentImage" Stretch="UniformToFill" />
   </Grid>
-  <!-- Theme-aware veil keeps card text readable in light and dark mode. -->
-  <Border Background="{DynamicResource ColorBrushBackground}" Opacity="0.28" />
+  <!-- Light theme-aware veil: the glass cards carry readability, so the photo stays vivid. -->
+  <Border Background="{DynamicResource ColorBrushBackground}" Opacity="0.12" />
   <!-- Brand wash: deep purple at the bottom fading out towards the top. -->
   <Border>
    <Border.Background>

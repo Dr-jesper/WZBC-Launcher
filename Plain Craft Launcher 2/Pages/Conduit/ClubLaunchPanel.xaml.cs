@@ -197,24 +197,34 @@ public partial class ClubLaunchPanel : UserControl
         var white = Colors.White;
 
         // Card brushes stay unfrozen: MyCard animates its background between themes.
-        var cardColor = WithAlpha(tint, dark ? 0.70 : 0.62);
-        IntroCard.BackgroundBrush = new SolidColorBrush(cardColor);
-        ServersCard.BackgroundBrush = new SolidColorBrush(cardColor);
+        // Outer cards are a light veil; tiles add a second thin layer, so the two
+        // stacked still leave the campus lines and colours clearly visible.
+        var cardColor = WithAlpha(tint, dark ? 0.36 : 0.32);
+        foreach (var card in new[] { IntroCard, ServersCard })
+        {
+            card.BackgroundBrush = new SolidColorBrush(cardColor);
+            // MyCard's drop shadow fills its whole interior with a solid colour
+            // (7 % idle, 40 % on hover). Under glass that reads as an opaque
+            // backing plate, so the club cards use the rim overlay instead.
+            card.MainChrome.Visibility = Visibility.Collapsed;
+        }
 
-        Resources["ClubGlassTile"] = _FreezeBrush(new SolidColorBrush(WithAlpha(tint, dark ? 0.58 : 0.66)));
-        Resources["ClubGlassTileHover"] = _FreezeBrush(new SolidColorBrush(WithAlpha(white, dark ? 0.07 : 0.24)));
-        Resources["ClubGlassBadge"] = _FreezeBrush(new SolidColorBrush(WithAlpha(accent, dark ? 0.55 : 0.70)));
+        Resources["ClubGlassTile"] = _FreezeBrush(new SolidColorBrush(WithAlpha(tint, dark ? 0.46 : 0.44)));
+        Resources["ClubGlassTileHover"] = _FreezeBrush(new SolidColorBrush(WithAlpha(white, dark ? 0.08 : 0.26)));
+        Resources["ClubGlassBadge"] = _FreezeBrush(new SolidColorBrush(WithAlpha(accent, dark ? 0.40 : 0.55)));
         Resources["ClubGlassEdge"] = _FreezeBrush(new LinearGradientBrush(new GradientStopCollection
         {
-            new(WithAlpha(white, dark ? 0.30 : 0.85), 0),
-            new(WithAlpha(white, dark ? 0.08 : 0.30), 0.45),
-            new(WithAlpha(white, dark ? 0.05 : 0.18), 1)
+            new(WithAlpha(white, dark ? 0.38 : 0.95), 0),
+            new(WithAlpha(white, dark ? 0.12 : 0.40), 0.4),
+            new(WithAlpha(white, dark ? 0.08 : 0.28), 1)
         }, 90));
         Resources["ClubGlassSheen"] = _FreezeBrush(new LinearGradientBrush(new GradientStopCollection
         {
-            new(WithAlpha(white, dark ? 0.06 : 0.26), 0),
-            new(WithAlpha(white, 0), 0.55)
+            new(WithAlpha(white, dark ? 0.10 : 0.34), 0),
+            new(WithAlpha(white, dark ? 0.02 : 0.06), 0.42),
+            new(WithAlpha(white, 0), 0.6)
         }, 90));
+        Resources["ClubGlassOutline"] = _FreezeBrush(new SolidColorBrush(dark ? Color.FromArgb(0x55, 0, 0, 0) : Color.FromArgb(0x1A, 0x2A, 0x10, 0x3A)));
     }
 
     private static T _FreezeBrush<T>(T brush) where T : Brush
