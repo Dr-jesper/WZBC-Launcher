@@ -29,8 +29,8 @@ public sealed partial class LauncherService
                     var links = entry.Elements(atom + "link").Where(e => (string?)e.Attribute("rel") == "alternate").ToArray();
                     if (links.Length != 1 || !Uri.TryCreate((string?)links[0].Attribute("href"), UriKind.Absolute, out var page)
                         || !IsRepositoryPage(page) || !page.IsDefaultPort || page.Query.Length != 0 || page.Fragment.Length != 0
-                        || !page.AbsolutePath.StartsWith("/Conduit-Club/WZBC-Launcher/releases/tag/", StringComparison.Ordinal)) throw new InvalidDataException("发行页面地址无效。");
-                    var tag = Uri.UnescapeDataString(page.AbsolutePath["/Conduit-Club/WZBC-Launcher/releases/tag/".Length..]);
+                        || !page.AbsolutePath.StartsWith("/Dr-jesper/WZBC-Launcher/releases/tag/", StringComparison.Ordinal)) throw new InvalidDataException("发行页面地址无效。");
+                    var tag = Uri.UnescapeDataString(page.AbsolutePath["/Dr-jesper/WZBC-Launcher/releases/tag/".Length..]);
                     if (tag.Length is < 1 or > 160 || tag.Any(char.IsControl) || !DateTimeOffset.TryParse(entry.Element(atom + "updated")?.Value, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var published)) throw new InvalidDataException("发行版本或日期无效。");
                     var title = entry.Element(atom + "title")?.Value ?? tag; if (title.Length > 512) title = title[..512];
                     var content = entry.Element(atom + "content")?.Value ?? "";

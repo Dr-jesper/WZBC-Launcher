@@ -33,7 +33,7 @@ public sealed partial class SettingsPageViewModel
         }
         OriginalCredits = [Credit("龙腾猫跃", "Plain Craft Launcher 的原作者", "赞助原作者", "https://ifdian.net/a/LTCat", "Credits/LTCat.jpg"),
             Credit("PCL Community", "Plain Craft Launcher Community Edition 的开发团队", "GitHub 主页", "https://github.com/PCL-Community", "Credits/PCL-Community.png"),
-            Credit("潮涌核心社启动器", "由社团独立维护的跨平台新版本", "查看源代码", "https://github.com/Dr-jesper/WZBC-Launcher", "Conduit/club-logo.png")];
+            Credit("WZBC-Launcher", "由社团独立维护的跨平台新版本", "查看源代码", "https://github.com/Dr-jesper/WZBC-Launcher", "Conduit/club-logo.png")];
         ClubAcknowledgements = [Credit("特别鸣谢 · 社团指导老师-ZRY", "为 Minecraft 潮涌核心社团的创立提供了大力支持。", "了解指导老师", "https://xxxy.shou.edu.cn/_t2275/2023/0706/c17034a320081/page.psp"),
             Credit("特别贡献 · 空间博士-ZST", "为社团在虚拟现实与 Unity 技术上的发展作出了贡献。", "了解空间博士", "https://xxxy.shou.edu.cn/_t2275/2023/0707/c17036a353973/page.psp")];
         HistoricalCredits = [Credit("bangbang93 / BMCLAPI", "Minecraft 下载镜像服务", "访问项目", "https://bmclapidoc.bangbang93.com/"),

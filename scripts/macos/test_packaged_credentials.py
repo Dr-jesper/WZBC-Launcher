@@ -25,9 +25,9 @@ def main():
     output.mkdir(parents=True,exist_ok=False)
     original={p.relative_to(app).as_posix():hashlib.sha256(p.read_bytes()).hexdigest()
               for p in app.rglob('*') if p.is_file() and not p.is_symlink()}
-    identity=os.environ.get('SHOU_MACOS_SIGNING_IDENTITY'); keychain=os.environ.get('SHOU_MACOS_SIGNING_KEYCHAIN')
+    identity=os.environ.get('WZBC_MACOS_SIGNING_IDENTITY'); keychain=os.environ.get('WZBC_MACOS_SIGNING_KEYCHAIN')
     if not identity or not keychain:
-        config=initialize(Path.home()/'Library/Application Support/SHOU-Launcher-Signing')
+        config=initialize(Path.home()/'Library/Application Support/WZBC-Launcher-Signing')
         identity,keychain=config['identity'],config['keychain']
     previous=[s.strip().strip('"') for s in run(['/usr/bin/security','list-keychains','-d','user']).splitlines()]
     default=run(['/usr/bin/security','default-keychain','-d','user']).strip('"')
@@ -44,7 +44,7 @@ def main():
         try:
             run(['/usr/bin/security','list-keychains','-d','user','-s',keychain,*current])
             run(['/usr/bin/codesign','--force','--sign',identity,'--keychain',keychain,'--timestamp=none',
-                 '--requirements','=designated => identifier "club.conduit.shou.launcher" and certificate leaf = H"'+identity+'"',
+                 '--requirements','=designated => identifier "cn.wzbcmc.launcher" and certificate leaf = H"'+identity+'"',
                  '--entitlements',repo/'scripts/macos/Entitlements.plist',bundle])
         finally: run(['/usr/bin/security','list-keychains','-d','user','-s',*current])
 
@@ -108,7 +108,7 @@ def main():
             'char b[128];int total=0;ssize_t n;while((n=read(0,b,sizeof b))>0){total+=n;'
             'f=fopen(path,"w");fprintf(f,"%d",total);fclose(f);}return 0;}')
         run(['/usr/bin/xcrun','clang',source,'-o',fake])
-        run(['/usr/bin/codesign','--force','--sign','-','--identifier','club.conduit.shou.launcher.credentials.v1',fake])
+        run(['/usr/bin/codesign','--force','--sign','-','--identifier','cn.wzbcmc.launcher.credentials.v1',fake])
         (updated/broker_relative).rename(held); shutil.copy2(fake,updated/broker_relative); sign_bundle(updated)
         command(updated,'write','impostor-component-rejected-before-secret',False)
         assert capture.read_text()=='0', 'The untrusted child received request/credential bytes.'

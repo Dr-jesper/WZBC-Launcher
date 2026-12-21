@@ -71,8 +71,8 @@ public sealed partial class LauncherService : IInstanceInstallProgressService, I
         launcherLogPath = Path.Combine(platform.Paths.LogsDirectory, "launcher.log");
         gameSessions = new(Path.Combine(platform.Paths.LocalDataDirectory, "game-sessions"));
         snapshot = new((build is BuildConfiguration concrete ? concrete.GetIdentity() : new BuildConfiguration().GetIdentity() with { SourceSha = build.SourceSha, Configuration = build.Configuration, OwnerAssembly = build.OwnerAssembly, MicrosoftConfigured = !string.IsNullOrWhiteSpace(build.MicrosoftClientId), CurseForgeConfigured = !string.IsNullOrWhiteSpace(build.CurseForgeApiKey) }), platform.Info.Context, new(), [], [], [],
-            [new("none", "只启动游戏", ""), new("smp", "SMP · 多人生存", "smp.shoumc.com"),
-             new("create", "Create · 创造建筑", "create.shoumc.com"), new("shou", "SHOU · 校园展示", "shou.shoumc.com")], []);
+            [new("none", "只启动游戏", ""), new("line1", "模组服 · 线路一", "mc.wzbcmc.cn"),
+             new("line2", "模组服 · 线路二", "mc-2.wzbcmc.cn"), new("build", "校园复建服", "build.wzbcmc.cn")], []);
     }
     public LauncherSnapshot Snapshot { get { lock (sync) return snapshot; } }
     public IAppPaths Paths => platform.Paths;

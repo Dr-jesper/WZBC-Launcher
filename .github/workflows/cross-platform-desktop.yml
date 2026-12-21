@@ -1,51 +1,32 @@
-name: Shared Desktop migration
+name: WZBC Launcher cross-platform desktop
 
-# Manual only for now. The cross-platform foundation still depends on
-# scripts that have not been ported from SHOU-Launcher yet
-# (scripts/conduit/Publish-Desktop.ps1, Build-Shared.ps1 and
-# test_release_pipeline.py), and the macOS signing secrets are not set up
-# in this repository. Re-enable push/pull_request once those exist.
 on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
     inputs:
-      source_ref:
-        description: 'Optional same-repository source ref'
-        type: string
-        default: ''
-      release_tag:
-        description: 'Existing source tag; empty for a development candidate'
-        type: string
-        default: ''
-      prerelease:
-        description: 'Allow a matching prerelease tag outside main'
-        type: boolean
-        default: false
+      source_ref: {description: Optional same-repository source ref, type: string, default: ''}
+      release_tag: {description: Existing source tag, type: string, default: ''}
+      prerelease: {description: Allow a matching prerelease tag outside main, type: boolean, default: false}
   workflow_call:
     inputs:
-      source_ref:
-        type: string
-        default: ''
-      release_tag:
-        type: string
-        default: ''
-      prerelease:
-        type: boolean
-        default: false
+      source_ref: {type: string, default: ''}
+      release_tag: {type: string, default: ''}
+      prerelease: {type: boolean, default: false}
     secrets:
-      CLIENT_ID:
-        required: false
-      CURSEFORGE_API_KEY:
-        required: false
-      MACOS_SIGNING_CERTIFICATE_BASE64:
-        required: false
-      MACOS_SIGNING_PASSWORD:
-        required: false
+      CLIENT_ID: {required: false}
+      CURSEFORGE_API_KEY: {required: false}
+      MACOS_SIGNING_CERTIFICATE_BASE64: {required: false}
+      MACOS_SIGNING_PASSWORD: {required: false}
 
 permissions:
   contents: read
 
 jobs:
   desktop:
+    if: github.repository == 'Dr-jesper/WZBC-Launcher'
     strategy:
       fail-fast: false
       matrix:
@@ -99,7 +80,7 @@ jobs:
           TARGET_RID: ${{ matrix.rid }}
         run: ./scripts/dev/Invoke-Dev.ps1 -RunId headless -Action Test -EntryProject tests/SHOU.Launcher.Desktop.Tests/SHOU.Launcher.Desktop.Tests.csproj -RuntimeIdentifier $env:TARGET_RID -Configuration Release
       - name: Import fixed Mac candidate signing identity
-        if: matrix.rid == 'osx-arm64' && github.event_name != 'pull_request'
+        if: matrix.rid == 'osx-arm64' && github.event_name != 'pull_request' && secrets.MACOS_SIGNING_CERTIFICATE_BASE64 != ''
         env:
           MACOS_SIGNING_CERTIFICATE_BASE64: ${{ secrets.MACOS_SIGNING_CERTIFICATE_BASE64 }}
           MACOS_SIGNING_PASSWORD: ${{ secrets.MACOS_SIGNING_PASSWORD }}
@@ -115,9 +96,9 @@ jobs:
         shell: pwsh
         env:
           TARGET_RID: ${{ matrix.rid }}
-          PCL_MS_CLIENT_ID: ${{ github.event_name != 'pull_request' && secrets.CLIENT_ID || '' }}
-          PCL_CURSEFORGE_API_KEY: ${{ github.event_name != 'pull_request' && secrets.CURSEFORGE_API_KEY || '' }}
-          SHOU_MACOS_ALLOW_ADHOC: ${{ github.event_name == 'pull_request' && '1' || '0' }}
+          PCL_MS_CLIENT_ID: ${{ secrets.CLIENT_ID || '' }}
+          PCL_CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY || '' }}
+          WZBC_MACOS_ALLOW_ADHOC: ${{ secrets.MACOS_SIGNING_CERTIFICATE_BASE64 == '' && '1' || '0' }}
           RELEASE_TAG: ${{ inputs.release_tag }}
           RELEASE_PRERELEASE: ${{ inputs.prerelease && 'true' || 'false' }}
         run: |
@@ -127,13 +108,13 @@ jobs:
           ./scripts/dev/Invoke-Dev.ps1 -RunId candidate -Action Publish -RuntimeIdentifier $env:TARGET_RID -Configuration Release @release
       - name: Verify real Mac candidate upgrade and credential fault handling
         if: matrix.rid == 'osx-arm64' && github.event_name != 'pull_request'
-        run: python3 scripts/macos/test_packaged_credentials.py --app "$SHOU_DEV_ROOT/dist/candidate/Desktop/Release/osx-arm64/default/SHOU Launcher.app" --directory "$SHOU_DEV_ROOT/reports/packaged-credential-upgrade"
+        run: python3 scripts/macos/test_packaged_credentials.py --app "$SHOU_DEV_ROOT/dist/candidate/Desktop/Release/osx-arm64/default/WZBC-Launcher.app" --directory "$SHOU_DEV_ROOT/reports/packaged-credential-upgrade"
       - name: Preserve Windows ARM64 build
         if: matrix.rid == 'win-x64'
         shell: pwsh
         env:
-          PCL_MS_CLIENT_ID: ${{ github.event_name != 'pull_request' && secrets.CLIENT_ID || '' }}
-          PCL_CURSEFORGE_API_KEY: ${{ github.event_name != 'pull_request' && secrets.CURSEFORGE_API_KEY || '' }}
+          PCL_MS_CLIENT_ID: ${{ secrets.CLIENT_ID || '' }}
+          PCL_CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY || '' }}
           RELEASE_TAG: ${{ inputs.release_tag }}
           RELEASE_PRERELEASE: ${{ inputs.prerelease && 'true' || 'false' }}
         run: |

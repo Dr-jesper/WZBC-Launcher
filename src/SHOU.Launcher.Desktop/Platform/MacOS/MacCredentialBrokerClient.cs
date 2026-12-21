@@ -9,7 +9,7 @@ namespace SHOU.Launcher.Desktop.Platform.MacOS;
 /// <summary>Private anonymous pipes; verify the live child before sending any secret.</summary>
 internal sealed class MacCredentialBrokerClient(string executable, string certificateSha1)
 {
-    internal const string Identifier = "club.conduit.shou.launcher.credentials.v1";
+    internal const string Identifier = "cn.wzbcmc.launcher.credentials.v1";
     private const uint Magic = 0x53484f55;
     private const int MaximumValue = 1048576;
     private readonly SemaphoreSlim gate = new(1, 1);
@@ -21,7 +21,7 @@ internal sealed class MacCredentialBrokerClient(string executable, string certif
         var identity = MacCodeIdentity.ReadSelf();
         // PR packages are explicitly ad-hoc test builds. Their legacy storage
         // remains available, but they cannot invoke the fixed signed broker.
-        if (identity.Identifier != "club.conduit.shou.launcher" || identity.CertificateSha1 is null) return null;
+        if (identity.Identifier != "cn.wzbcmc.launcher" || identity.CertificateSha1 is null) return null;
         var executable = Path.Combine(contents, "Helpers", "SHOU.CredentialBroker");
         if (!File.Exists(executable)) throw new CredentialStoreException(CredentialFailure.Unavailable, "候选包缺少凭据组件，请重新安装完整应用。");
         return new(executable, identity.CertificateSha1);

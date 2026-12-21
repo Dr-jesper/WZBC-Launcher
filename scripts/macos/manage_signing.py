@@ -91,14 +91,14 @@ def initialize(directory):
         cert = directory / 'certificate.pem'
         child_env = dict(os.environ, SHOU_P12_PASSWORD=password)
         run([openssl(), 'req', '-x509', '-newkey', 'rsa:3072', '-sha256', '-nodes',
-             '-days', '3650', '-subj', '/CN=SHOU Launcher Local Signing/O=Conduit Club',
+             '-days', '3650', '-subj', '/CN=WZBC-Launcher Local Signing/O=Conduit Club',
              '-addext', 'basicConstraints=critical,CA:FALSE',
              '-addext', 'keyUsage=critical,digitalSignature',
              '-addext', 'extendedKeyUsage=critical,codeSigning',
              '-keyout', key, '-out', cert])
         os.chmod(key, 0o600)
         run([openssl(), 'pkcs12', '-export', '-inkey', key, '-in', cert,
-             '-name', 'SHOU Launcher Local Signing', '-keypbe', 'PBE-SHA1-3DES',
+             '-name', 'WZBC-Launcher Local Signing', '-keypbe', 'PBE-SHA1-3DES',
              '-certpbe', 'PBE-SHA1-3DES', '-macalg', 'sha1',
              '-passout', 'env:SHOU_P12_PASSWORD', '-out', directory / 'identity.p12'], env=child_env)
     os.chmod(directory / 'identity.p12', 0o600)
@@ -124,8 +124,8 @@ def install_ci(directory):
          '-passin', 'env:SHOU_P12_PASSWORD', '-out', directory / 'certificate.pem'], env=child_env)
     config = configuration(directory, import_identity(directory, password))
     with open(os.environ['GITHUB_ENV'], 'a', encoding='utf-8') as out:
-        out.write(f"SHOU_MACOS_SIGNING_IDENTITY={config['identity']}\n")
-        out.write(f"SHOU_MACOS_SIGNING_KEYCHAIN={config['keychain']}\n")
+        out.write(f"WZBC_MACOS_SIGNING_IDENTITY={config['identity']}\n")
+        out.write(f"WZBC_MACOS_SIGNING_KEYCHAIN={config['keychain']}\n")
     return config
 
 
@@ -149,7 +149,7 @@ def main():
     parser.add_argument('action', choices=['init', 'install-ci', 'cleanup-ci'])
     parser.add_argument('--directory', type=Path)
     args = parser.parse_args()
-    default = Path.home() / 'Library/Application Support/SHOU-Launcher-Signing'
+    default = Path.home() / 'Library/Application Support/WZBC-Launcher-Signing'
     directory = (args.directory or default).expanduser().resolve()
     if args.action == 'cleanup-ci':
         cleanup_ci(directory)

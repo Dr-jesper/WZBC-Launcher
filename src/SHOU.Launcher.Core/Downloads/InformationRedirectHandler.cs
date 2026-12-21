@@ -10,7 +10,7 @@ public sealed class InformationRedirectHandler(HttpMessageHandler inner) : Deleg
         for (var hop = 0; hop <= 5; hop++)
         {
             if (current.Scheme != "https" || !string.IsNullOrEmpty(current.UserInfo)) throw new InvalidDataException("Public request requires HTTPS without credentials.");
-            if (current.Host != origin.Host && !(origin.Host == "github.com" && origin.AbsolutePath.StartsWith("/Conduit-Club/WZBC-Launcher/releases/download/", StringComparison.Ordinal)
+            if (current.Host != origin.Host && !(origin.Host == "github.com" && origin.AbsolutePath.StartsWith("/Dr-jesper/WZBC-Launcher/releases/download/", StringComparison.Ordinal)
                 && current.Host is "release-assets.githubusercontent.com" or "objects.githubusercontent.com")) throw new InvalidDataException("Unexpected public download redirect.");
             using var next = new HttpRequestMessage(request.Method, current);
             foreach (var name in new[] { "User-Agent", "Accept", "Range", "If-Range" }) if (request.Headers.TryGetValues(name, out var values)) next.Headers.TryAddWithoutValidation(name, values);

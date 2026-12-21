@@ -29,26 +29,26 @@ def main():
     payload = native / 'frozen-arm64-v1/SHOU.CredentialBroker'
     assert hashlib.sha256(payload.read_bytes()).hexdigest() == manifest['payload_sha256']
     assert hashlib.sha256((native / 'credential_broker.c').read_bytes()).hexdigest() == manifest['source_sha256']
-    identity = os.environ.get('SHOU_MACOS_SIGNING_IDENTITY')
-    keychain = os.environ.get('SHOU_MACOS_SIGNING_KEYCHAIN')
+    identity = os.environ.get('WZBC_MACOS_SIGNING_IDENTITY')
+    keychain = os.environ.get('WZBC_MACOS_SIGNING_KEYCHAIN')
     if not identity or not keychain:
-        config = initialize(Path.home() / 'Library/Application Support/SHOU-Launcher-Signing')
+        config = initialize(Path.home() / 'Library/Application Support/WZBC-Launcher-Signing')
         identity, keychain = config['identity'], config['keychain']
     assert identity == manifest['signing_identity']
     previous = [line.strip().strip('"') for line in run(['/usr/bin/security','list-keychains','-d','user']).splitlines()]
     default = run(['/usr/bin/security','default-keychain','-d','user']).strip('"')
     temporary = output / 'synthetic.keychain-db'
-    service = 'com.conduitclub.shou-launcher.isolated.' + hashlib.sha256(uuid.uuid4().bytes).hexdigest()
+    service = 'cn.wzbcmc.launcher.isolated.' + hashlib.sha256(uuid.uuid4().bytes).hexdigest()
     cases = []; created = False; clients = []
     broker = output / 'SHOU.CredentialBroker'
     shutil.copy2(payload, broker)
     run(['/usr/bin/codesign','--verify','--strict',broker])
     try:
         run(['/usr/bin/security','list-keychains','-d','user','-s',keychain,*previous])
-        for version, name, identifier, adhoc in [(1,'previous','club.conduit.shou.launcher',False),
-                (2,'updated','club.conduit.shou.launcher',False),
-                (3,'unrelated','club.conduit.shou.launcher',True),
-                (4,'other-app','club.conduit.shou.other',False)]:
+        for version, name, identifier, adhoc in [(1,'previous','cn.wzbcmc.launcher',False),
+                (2,'updated','cn.wzbcmc.launcher',False),
+                (3,'unrelated','cn.wzbcmc.launcher',True),
+                (4,'other-app','cn.wzbcmc.other',False)]:
             client = output / name; clients.append(client)
             run(['/usr/bin/xcrun','clang','-DVERSION='+str(version),'-DTEST_SERVICE="'+service+'"',
                  repo / 'scripts/macos/fixtures/credential_broker_client.c','-o',client])
@@ -56,7 +56,7 @@ def main():
             run(['/usr/bin/codesign','--force','--timestamp=none','--identifier',identifier,*options,client])
         bundle = output / 'tampered.app'; mac = bundle / 'Contents/MacOS'; resources=bundle/'Contents/Resources'
         mac.mkdir(parents=True); resources.mkdir(); shutil.copy2(clients[1],mac/'client')
-        (bundle/'Contents/Info.plist').write_bytes(plistlib.dumps(dict(CFBundleExecutable='client',CFBundleIdentifier='club.conduit.shou.launcher',CFBundlePackageType='APPL')))
+        (bundle/'Contents/Info.plist').write_bytes(plistlib.dumps(dict(CFBundleExecutable='client',CFBundleIdentifier='cn.wzbcmc.launcher',CFBundlePackageType='APPL')))
         (resources/'sealed.txt').write_text('original')
         run(['/usr/bin/codesign','--force','--sign',identity,'--keychain',keychain,'--timestamp=none',bundle])
         (resources/'sealed.txt').write_text('modified after signing')

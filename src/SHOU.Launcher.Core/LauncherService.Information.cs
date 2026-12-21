@@ -11,7 +11,7 @@ public sealed partial class LauncherService : ILauncherInformationService
 {
     private readonly HttpClient informationHttp;
     private readonly bool ownsInformationHttp;
-    private const string RepositoryApi = "https://api.github.com/repos/Conduit-Club/WZBC-Launcher/";
+    private const string RepositoryApi = "https://api.github.com/repos/Dr-jesper/WZBC-Launcher/";
     private async Task<IReadOnlyList<LauncherRelease>> ReadReleasesApiAsync(CancellationToken cancellationToken)
     {
         using var json = JsonDocument.Parse(await ReadPublicDocumentAsync(new(RepositoryApi + "releases?per_page=20"), 2 * 1024 * 1024, cancellationToken));
@@ -72,6 +72,6 @@ public sealed partial class LauncherService : ILauncherInformationService
         return target.ToArray();
     }
     private static bool IsRepositoryPage(Uri uri) => uri.Scheme == "https" && uri.Host == "github.com" && string.IsNullOrEmpty(uri.UserInfo)
-        && uri.AbsolutePath.StartsWith("/Conduit-Club/WZBC-Launcher/", StringComparison.Ordinal);
+        && uri.AbsolutePath.StartsWith("/Dr-jesper/WZBC-Launcher/", StringComparison.Ordinal);
 }
 

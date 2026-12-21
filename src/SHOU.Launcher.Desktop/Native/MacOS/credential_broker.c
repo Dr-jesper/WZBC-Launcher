@@ -13,7 +13,7 @@
 
 #define MAGIC 0x53484f55u
 #define MAX_VALUE 1048576u
-#define APP_ID "club.conduit.shou.launcher"
+#define APP_ID "cn.wzbcmc.launcher"
 #define BROKER_ID APP_ID ".credentials.v1"
 
 static int transfer(int fd, void *bytes, size_t count, int writing) {

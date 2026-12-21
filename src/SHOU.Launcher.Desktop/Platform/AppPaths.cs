@@ -38,7 +38,7 @@ public sealed class AppPaths : IAppPaths
             LogsDirectory = Path.Combine(DataDirectory, "logs");
             TempDirectory = Path.Combine(DataDirectory, "tmp");
             var identity = context.OS == LauncherOS.Windows ? DataDirectory.ToUpperInvariant() : DataDirectory;
-            CredentialScope = "com.conduitclub.shou-launcher.isolated."
+            CredentialScope = "cn.wzbcmc.launcher.isolated."
                 + Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(identity))).ToLowerInvariant();
         }
         else if (context.OS == LauncherOS.Windows)
@@ -56,21 +56,21 @@ public sealed class AppPaths : IAppPaths
         }
         else if (context.OS == LauncherOS.MacOS)
         {
-            DataDirectory = Path.Combine(home, "Library", "Application Support", "SHOU-Launcher");
+            DataDirectory = Path.Combine(home, "Library", "Application Support", "WZBC-Launcher");
             SharedDataDirectory = LocalDataDirectory = DataDirectory;
-            CacheDirectory = Path.Combine(home, "Library", "Caches", "SHOU-Launcher");
-            LogsDirectory = Path.Combine(home, "Library", "Logs", "SHOU-Launcher");
-            TempDirectory = Path.Combine(Absolute(temporaryDirectory ?? Path.GetTempPath()), "SHOU-Launcher");
-            CredentialScope = "com.conduitclub.shou-launcher";
+            CacheDirectory = Path.Combine(home, "Library", "Caches", "WZBC-Launcher");
+            LogsDirectory = Path.Combine(home, "Library", "Logs", "WZBC-Launcher");
+            TempDirectory = Path.Combine(Absolute(temporaryDirectory ?? Path.GetTempPath()), "WZBC-Launcher");
+            CredentialScope = "cn.wzbcmc.launcher";
         }
         else if (context.OS == LauncherOS.Linux)
         {
-            DataDirectory = Path.Combine(home, ".local", "share", "SHOU-Launcher");
+            DataDirectory = Path.Combine(home, ".local", "share", "WZBC-Launcher");
             SharedDataDirectory = LocalDataDirectory = DataDirectory;
-            CacheDirectory = Path.Combine(home, ".cache", "SHOU-Launcher");
+            CacheDirectory = Path.Combine(home, ".cache", "WZBC-Launcher");
             LogsDirectory = Path.Combine(DataDirectory, "logs");
-            TempDirectory = Path.Combine(Absolute(temporaryDirectory ?? Path.GetTempPath()), "SHOU-Launcher");
-            CredentialScope = "com.conduitclub.shou-launcher";
+            TempDirectory = Path.Combine(Absolute(temporaryDirectory ?? Path.GetTempPath()), "WZBC-Launcher");
+            CredentialScope = "cn.wzbcmc.launcher";
         }
         else throw new PlatformNotSupportedException("This operating system has no application path mapping.");
 

@@ -24,11 +24,11 @@ subprocess.run(['/usr/bin/xcrun', 'clang', '-arch', 'arm64', '-mmacosx-version-m
                 '-g0', '-O2', '-Wno-deprecated-declarations', str(source),
                 '-framework', 'Security', '-framework', 'CoreFoundation', '-o', str(payload)], check=True)
 payload.chmod(0o755)
-identity = (dict(identity=os.environ['SHOU_MACOS_SIGNING_IDENTITY'],keychain=os.environ['SHOU_MACOS_SIGNING_KEYCHAIN'])
-            if os.environ.get('SHOU_MACOS_SIGNING_IDENTITY') and os.environ.get('SHOU_MACOS_SIGNING_KEYCHAIN')
-            else initialize(Path.home() / 'Library/Application Support/SHOU-Launcher-Signing'))
+identity = (dict(identity=os.environ['WZBC_MACOS_SIGNING_IDENTITY'],keychain=os.environ['WZBC_MACOS_SIGNING_KEYCHAIN'])
+            if os.environ.get('WZBC_MACOS_SIGNING_IDENTITY') and os.environ.get('WZBC_MACOS_SIGNING_KEYCHAIN')
+            else initialize(Path.home() / 'Library/Application Support/WZBC-Launcher-Signing'))
 previous = [line.strip().strip('"') for line in run(['/usr/bin/security','list-keychains','-d','user']).splitlines()]
-identifier = 'club.conduit.shou.launcher.credentials.v1'
+identifier = 'cn.wzbcmc.launcher.credentials.v1'
 try:
     run(['/usr/bin/security','list-keychains','-d','user','-s',identity['keychain'],*previous])
     run(['/usr/bin/codesign','--force','--sign',identity['identity'],'--keychain',identity['keychain'],
@@ -38,7 +38,7 @@ finally:
     run(['/usr/bin/security','list-keychains','-d','user','-s',*previous])
 run(['/usr/bin/codesign','--verify','--strict',payload])
 inspection=subprocess.run(['/usr/bin/codesign','-d','--verbose=4',str(payload)],capture_output=True,text=True,check=True)
-manifest = dict(protocol=1, identifier='club.conduit.shou.launcher.credentials.v1',
+manifest = dict(protocol=1, identifier='cn.wzbcmc.launcher.credentials.v1',
                 signing_identity=identity['identity'],
                 cdhash=re.search(r'CDHash=(\w+)',inspection.stderr)[1],
                 source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),

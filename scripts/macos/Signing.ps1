@@ -1,9 +1,9 @@
 function Resolve-ShouMacSigning {
-    param([string]$Identity=$env:SHOU_MACOS_SIGNING_IDENTITY,
-          [string]$Keychain=$env:SHOU_MACOS_SIGNING_KEYCHAIN,
+    param([string]$Identity=$env:WZBC_MACOS_SIGNING_IDENTITY,
+          [string]$Keychain=$env:WZBC_MACOS_SIGNING_KEYCHAIN,
           [switch]$AllowAdHoc)
     if (-not $Identity -and $env:GITHUB_ACTIONS -ne 'true') {
-        $configPath=Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Library/Application Support/SHOU-Launcher-Signing/signing.json'
+        $configPath=Join-Path ([Environment]::GetFolderPath('UserProfile')) 'Library/Application Support/WZBC-Launcher-Signing/signing.json'
         if (Test-Path -LiteralPath $configPath) {
             $config=Get-Content -Raw -LiteralPath $configPath | ConvertFrom-Json
             $Identity=$config.identity
@@ -19,7 +19,7 @@ function Resolve-ShouMacSigning {
         }
     }
     if (-not $Identity -or $Identity -eq '-') {
-        if (-not $AllowAdHoc -and $env:SHOU_MACOS_ALLOW_ADHOC -ne '1') {
+        if (-not $AllowAdHoc -and $env:WZBC_MACOS_ALLOW_ADHOC -ne '1') {
             throw 'No fixed Mac signing identity. Run python3 scripts/macos/manage_signing.py init, or explicitly allow an ad-hoc PR/test package.'
         }
         return @{identity='-';keychain='';mode='ad-hoc test package; not notarized';arguments=@('--timestamp=none')}

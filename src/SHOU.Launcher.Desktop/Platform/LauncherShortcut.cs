@@ -72,7 +72,7 @@ public static class LauncherShortcut
         {
             await File.WriteAllTextAsync(runner, "#!/bin/sh\nexec " + Quote(executable) + " --data-dir " + Quote(dataDirectory) + "\n", ct);
             File.SetUnixFileMode(runner, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
-            await File.WriteAllTextAsync(plist, "<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist version=\"1.0\"><dict><key>CFBundleExecutable</key><string>launch</string><key>CFBundleIdentifier</key><string>club.conduit.shou.shortcut</string><key>CFBundleName</key><string>潮涌核心社启动器</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>", ct);
+            await File.WriteAllTextAsync(plist, "<?xml version=\"1.0\" encoding=\"UTF-8\"?><plist version=\"1.0\"><dict><key>CFBundleExecutable</key><string>launch</string><key>CFBundleIdentifier</key><string>cn.wzbcmc.launcher.shortcut</string><key>CFBundleName</key><string>潮涌核心社启动器</string><key>CFBundlePackageType</key><string>APPL</string></dict></plist>", ct);
             ct.ThrowIfCancellationRequested(); ToolFileTransfer.ValidateDestination(destination); Directory.Move(stage, destination);
         }
         finally

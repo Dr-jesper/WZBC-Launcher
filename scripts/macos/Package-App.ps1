@@ -1,8 +1,8 @@
 [CmdletBinding()]
 param([Parameter(Mandatory)][string]$PublishDirectory,[Parameter(Mandatory)][string]$OutputDirectory,
     [Parameter(Mandatory)][string]$Version,[Parameter(Mandatory)][string]$ArchiveStem,
-    [string]$SigningIdentity=$env:SHOU_MACOS_SIGNING_IDENTITY,
-    [string]$SigningKeychain=$env:SHOU_MACOS_SIGNING_KEYCHAIN,
+    [string]$SigningIdentity=$env:WZBC_MACOS_SIGNING_IDENTITY,
+    [string]$SigningKeychain=$env:WZBC_MACOS_SIGNING_KEYCHAIN,
     [switch]$AllowAdHocSigning)
 $ErrorActionPreference='Stop'
 if (-not $IsMacOS) { throw 'Local Mac packaging/signature inspection requires macOS.' }
@@ -20,7 +20,7 @@ if ($signing.identity -ne '-') {
 }
 $publish=Assert-ConduitTaskPath $PublishDirectory
 $output=Assert-ConduitTaskPath $OutputDirectory
-$app=Join-Path $output 'SHOU Launcher.app'
+$app=Join-Path $output 'WZBC-Launcher.app'
 $mac=Join-Path $app 'Contents/MacOS'
 $res=Join-Path $app 'Contents/Resources'
 $helpers=Join-Path $app 'Contents/Helpers'
@@ -70,8 +70,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Cannot encode bundle icon.' }
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
 <key>CFBundleExecutable</key><string>SHOU.Launcher.Desktop</string>
-<key>CFBundleIdentifier</key><string>club.conduit.shou.launcher</string>
-<key>CFBundleName</key><string>SHOU Launcher</string>
+<key>CFBundleIdentifier</key><string>cn.wzbcmc.launcher</string>
+<key>CFBundleName</key><string>WZBC-Launcher</string>
 <key>CFBundleDisplayName</key><string>潮涌核心社启动器</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleIconFile</key><string>SHOU.icns</string>
@@ -119,10 +119,10 @@ $requirementArgs=@()
 if ($signing.identity -ne '-') {
     # Pin the certificate and app identifier, never a per-build executable hash.
     # Reusing the exported identity on CI produces the same designated requirement.
-    $requirement='designated => identifier "club.conduit.shou.launcher" and certificate leaf = H"'+$signing.identity+'"'
+    $requirement='designated => identifier "cn.wzbcmc.launcher" and certificate leaf = H"'+$signing.identity+'"'
     $requirementArgs=@('--requirements',('='+$requirement))
 }
-& /usr/bin/codesign --force --sign $signing.identity @signArgs @requirementArgs --identifier club.conduit.shou.launcher --entitlements (Join-Path $PSScriptRoot 'Entitlements.plist') $app 2>&1 | Out-Host
+& /usr/bin/codesign --force --sign $signing.identity @signArgs @requirementArgs --identifier cn.wzbcmc.launcher --entitlements (Join-Path $PSScriptRoot 'Entitlements.plist') $app 2>&1 | Out-Host
 if ($LASTEXITCODE -ne 0) { throw 'Local bundle signing failed.' }
 & /usr/bin/codesign --verify --strict $app
 if ($LASTEXITCODE -ne 0) { throw 'Local bundle signature verification failed.' }

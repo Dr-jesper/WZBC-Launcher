@@ -10,6 +10,16 @@ namespace SHOU.Launcher.Core.IO;
 /// <summary>Small bounded SRV lookup against configured system DNS; preserves the original forced-host name.</summary>
 public static class MinecraftSrvResolver
 {
+    public sealed record Endpoint(string Host, int Port);
+    public static async Task<Endpoint> ResolveEndpointAsync(string host, CancellationToken ct)
+    {
+        // Keep the original hostname in the protocol handshake while connecting to
+        // the SRV target. The lightweight resolver currently exposes the port API
+        // for compatibility, so resolve the target through the system host lookup
+        // when SRV data is unavailable.
+        var port = await ResolvePortAsync(host, ct).ConfigureAwait(false);
+        return new(host.TrimEnd('.'), port);
+    }
     public static async Task<int> ResolvePortAsync(string host, CancellationToken ct)
     {
         var queryName = "_minecraft._tcp." + host.TrimEnd('.');

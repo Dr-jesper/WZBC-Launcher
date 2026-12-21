@@ -35,7 +35,7 @@ int main(int argc, char **argv) {
     CFDictionarySetValue(q, kSecAttrAccount, CFSTR("synthetic-signing-fixture"));
     CFDictionarySetValue(q, kSecUseAuthenticationUI, kSecUseAuthenticationUIFail);
     SecKeychainRef keychain = NULL;
-    if (SecKeychainOpen(getenv("SHOU_SIGNING_TEST_KEYCHAIN"), &keychain)) return 5;
+    if (SecKeychainOpen(getenv("WZBC_SIGNING_TEST_KEYCHAIN"), &keychain)) return 5;
     if (!strcmp(argv[1], "write")) {
         CFDictionarySetValue(q, kSecUseKeychain, keychain);
     } else {
@@ -103,10 +103,10 @@ def main():
     args = parser.parse_args()
     output = args.directory.resolve()
     output.mkdir(parents=True, exist_ok=False)
-    identity = os.environ.get('SHOU_MACOS_SIGNING_IDENTITY')
-    keychain = os.environ.get('SHOU_MACOS_SIGNING_KEYCHAIN')
+    identity = os.environ.get('WZBC_MACOS_SIGNING_IDENTITY')
+    keychain = os.environ.get('WZBC_MACOS_SIGNING_KEYCHAIN')
     if not identity or not keychain:
-        local = Path.home() / 'Library/Application Support/SHOU-Launcher-Signing'
+        local = Path.home() / 'Library/Application Support/WZBC-Launcher-Signing'
         config = json.loads((local / 'signing.json').read_text())
         identity, keychain = config['identity'], config['keychain']
         run(['/usr/bin/security', 'unlock-keychain', '-p',
@@ -117,10 +117,10 @@ def main():
                 run(['/usr/bin/security', 'list-keychains', '-d', 'user']).splitlines()]
     credential_keychain = output / 'synthetic-credentials.keychain-db'
     keychain_password = secrets.token_urlsafe(48)
-    test_env = dict(os.environ, SHOU_SIGNING_TEST_KEYCHAIN=str(credential_keychain))
+    test_env = dict(os.environ, WZBC_SIGNING_TEST_KEYCHAIN=str(credential_keychain))
     probes = [output / name for name in ['previous', 'updated', 'unrelated']]
-    service = 'club.conduit.shou.signing-test.' + uuid.uuid4().hex
-    identifier = 'club.conduit.shou.signing-test'
+    service = 'cn.wzbcmc.signing-test.' + uuid.uuid4().hex
+    identifier = 'cn.wzbcmc.signing-test'
     requirement = f'designated => identifier "{identifier}" and certificate leaf = H"{identity}"'
     created = False
     result = dict(identity=identity, service=service, synthetic_only=True, minecraft_started=False)

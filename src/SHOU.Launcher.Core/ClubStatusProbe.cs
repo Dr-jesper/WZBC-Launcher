@@ -16,11 +16,11 @@ public static class ClubStatusProbe
         try
         {
             var uri = new Uri("minecraft://" + server.Address);
-            var port = uri.Port >= 0 ? uri.Port : await IO.MinecraftSrvResolver.ResolvePortAsync(uri.DnsSafeHost, timeout.Token).ConfigureAwait(false);
-            using var tcp = new TcpClient(); await tcp.ConnectAsync(uri.Host, port, timeout.Token).ConfigureAwait(false);
+            var endpoint = uri.Port >= 0 ? new IO.MinecraftSrvResolver.Endpoint(uri.DnsSafeHost, uri.Port) : await IO.MinecraftSrvResolver.ResolveEndpointAsync(uri.DnsSafeHost, timeout.Token).ConfigureAwait(false);
+            using var tcp = new TcpClient(); await tcp.ConnectAsync(endpoint.Host, endpoint.Port, timeout.Token).ConfigureAwait(false);
             await using var stream = tcp.GetStream();
             using var payload = new MemoryStream(); WriteVarInt(payload, 0); WriteVarInt(payload, 767);
-            var host = Encoding.UTF8.GetBytes(uri.Host); WriteVarInt(payload, host.Length); payload.Write(host); payload.WriteByte((byte)(port >> 8)); payload.WriteByte((byte)port); WriteVarInt(payload, 1);
+            var host = Encoding.UTF8.GetBytes(uri.Host); WriteVarInt(payload, host.Length); payload.Write(host); payload.WriteByte((byte)(endpoint.Port >> 8)); payload.WriteByte((byte)endpoint.Port); WriteVarInt(payload, 1);
             using var packet = new MemoryStream(); WriteVarInt(packet, checked((int)payload.Length)); payload.Position = 0; payload.CopyTo(packet); packet.Write([1, 0]);
             await stream.WriteAsync(packet.ToArray(), timeout.Token).ConfigureAwait(false);
             var length = await ReadVarIntAsync(stream, timeout.Token).ConfigureAwait(false); if (length is < 2 or > 1048576) throw new InvalidDataException("Invalid server status length.");
