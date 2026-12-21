@@ -14,4 +14,4 @@
 | 外部授权服务 | 构建时可从仓库外 .env 嵌入项目自己的 CurseForge API Key，仅发往 CurseForge 官方 HTTPS 主机，且不随重定向转发；联机等其他服务未嵌入凭据 |
 | 平台及签名 | 当前构建验证为 Windows x64；ARM64、干净系统与 Authenticode 签名尚未验收 |
 
-已完成的文档和源码修复见 [验证记录](VALIDATION.md)。重新申请状态见 [APPID-REVIEW.md](APPID-REVIEW.md)。公开联系：1175234170@qq.com。
+公开联系：1175234170@qq.com。

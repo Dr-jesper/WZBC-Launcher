@@ -15,4 +15,4 @@
 
 Source: [SHOU-Launcher](https://github.com/Conduit-Club/SHOU-Launcher). Original license texts and third-party notices remain included. No additional rights are granted by this summary.
 
-维护者：Dr-jesper 与 Codex。联系：1175234170@qq.com。
+维护者：Dr-jesper。联系：1175234170@qq.com。

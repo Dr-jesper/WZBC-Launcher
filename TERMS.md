@@ -4,9 +4,9 @@
 
 ## 项目与联系 / Project and contact
 
-WZBC-Launcher 是面向温州商学院 Minecraft 社群的免费 Windows 桌面启动器，由 Dr-jesper 与 Codex 共同维护。项目由社群独立维护，不代表学校官方运营。支持及安全联系邮箱：1175234170@qq.com。
+WZBC-Launcher 是面向温州商学院 Minecraft 社群的免费 Windows 桌面启动器，由 Dr-jesper 维护。项目由社群独立维护，不代表学校官方运营。支持及安全联系邮箱：1175234170@qq.com。
 
-WZBC-Launcher is a free Windows desktop launcher for the Minecraft community at Wenzhou Business College, maintained by Dr-jesper and Codex. It is an independent community project and does not claim official college endorsement. Support and security contact: 1175234170@qq.com.
+WZBC-Launcher is a free Windows desktop launcher for the Minecraft community at Wenzhou Business College, maintained by Dr-jesper. It is an independent community project and does not claim official college endorsement. Support and security contact: 1175234170@qq.com.
 
 **NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.**
 

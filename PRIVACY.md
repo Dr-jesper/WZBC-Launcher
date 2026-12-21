@@ -1,6 +1,6 @@
 # WZBC-Launcher privacy and account-data notice
 
-Updated 2026-10-23. Maintainers: Dr-jesper and Codex. Contact: [1175234170@qq.com](mailto:1175234170@qq.com).
+Updated 2026-10-23. Maintainer: Dr-jesper. Contact: [1175234170@qq.com](mailto:1175234170@qq.com).
 NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT.
 
 本文件说明当前代码的数据处理事实，不代表所有真实登录场景均已验收。

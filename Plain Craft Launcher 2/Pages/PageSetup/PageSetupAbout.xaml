@@ -133,7 +133,7 @@
                             <RowDefinition Height="Auto" />
                         </Grid.RowDefinitions>
                         <TextBlock Grid.Row="0" Text="维护" Opacity="0.6" />
-                        <TextBlock Grid.Row="0" Grid.Column="1" Text="发布与支持：Dr-jesper、Codex（未声称获校方背书）。" />
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="发布与支持：Dr-jesper（未声称获校方背书）。" />
                         <TextBlock Grid.Row="1" Text="联系" Opacity="0.6" />
                         <TextBlock Grid.Row="1" Grid.Column="1" Text="1175234170@qq.com" />
                         <TextBlock Grid.Row="2" Text="账号" Opacity="0.6" />
@@ -141,7 +141,7 @@
                         <TextBlock Grid.Row="3" Text="许可" Opacity="0.6" />
                         <TextBlock Grid.Row="3" Grid.Column="1" Text="界面目录保留 PCL 有限分发许可，其余代码和依赖按各自许可适用，详见随附许可文件。" />
                         <TextBlock Grid.Row="4" Text="来源" Opacity="0.6" />
-                        <TextBlock Grid.Row="4" Grid.Column="1" Text="基于 SHOU-Launcher（SHOU-PCL）与 PCL-CE 的独立第三方社团启动器。SHOU-PCL 原社团版由 Moeary / Codex 开发，WZBC 品牌与校园复建素材来自温州商学院 Minecraft 社。" />
+                        <TextBlock Grid.Row="4" Grid.Column="1" Text="基于 SHOU-Launcher（SHOU-PCL）与 PCL-CE 的独立第三方社团启动器。SHOU-PCL 原社团版由 Moeary 开发，WZBC 品牌与校园复建素材来自温州商学院 Minecraft 社。" />
                     </Grid>
                     <TextBlock Text="NOT AN OFFICIAL MINECRAFT PRODUCT. NOT APPROVED BY OR ASSOCIATED WITH MOJANG OR MICROSOFT." FontSize="11" Opacity="0.7" TextWrapping="Wrap" Margin="0,4,0,0" />
                     <TextBlock x:Name="ClubReleaseIdentity" Margin="0,8,0,0" Opacity="0.72" TextWrapping="Wrap" />
@@ -359,13 +359,11 @@
             <local:MyCard Margin="0,0,0,15" Title="WZBC 项目维护">
                 <StackPanel Margin="24,42,24,20">
                     <local:MyListItem Title="Dr-jesper" Info="项目维护" SvgIcon="lucide/user" IsHitTestVisible="False" />
-                    <local:MyListItem Title="Codex" Info="项目维护与开发协作" SvgIcon="lucide/code" IsHitTestVisible="False" />
                 </StackPanel>
             </local:MyCard>
-            <local:MyCard Margin="0,0,0,15" Title="SHOU-PCL 上游社团版贡献者">
+            <local:MyCard Margin="0,0,0,15" Title="SHOU-PCL 上游社团版作者">
                 <StackPanel Margin="24,42,24,20">
                     <local:MyListItem Title="Moeary" Info="项目开发与社团维护" SvgIcon="lucide/user" IsHitTestVisible="False" />
-                    <local:MyListItem Title="Codex" Info="开发协作与测试" SvgIcon="lucide/code" IsHitTestVisible="False" />
                 </StackPanel>
             </local:MyCard>
 
