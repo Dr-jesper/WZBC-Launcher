@@ -9,7 +9,7 @@
 <p align="center">A Windows launcher for the Wenzhou Business College Minecraft Club (WZBC MC): install the game, manage accounts and instances, and connect straight to the club servers.</p>
 
 <p align="center">
-  <a href="https://github.com/Dr-jesper/WZBC-Launcher/releases"><img alt="Release" src="https://img.shields.io/github/v/release/Dr-jesper/WZBC-Launcher?include_prereleases&label=release&color=5F1885"></a>
+  <a href="https://github.com/Dr-jesper/WZBC-Launcher/releases"><img alt="Release" src="https://img.shields.io/github/v/release/Dr-jesper/WZBC-Launcher?label=release&color=5F1885"></a>
   <img alt="Windows x64" src="https://img.shields.io/badge/Windows-x64-0078D4">
   <img alt=".NET 10" src="https://img.shields.io/badge/.NET-10-512BD4">
   <a href="LICENSING.md"><img alt="License" src="https://img.shields.io/badge/license-Apache--2.0%20%2B%20PCL-lightgrey"></a>

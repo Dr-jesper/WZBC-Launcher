@@ -9,7 +9,7 @@ public sealed class GeneratedContractTests
     [TestMethod] public void MetadataResourceIsReal()
     {
         var build = new BuildConfiguration().GetIdentity();
-        Assert.AreEqual("1.2.0", build.Version);
+        Assert.AreEqual("1.3.0", build.Version);
         Assert.AreEqual("zyf", build.Codename);
         Assert.AreEqual("WZBC-Launcher", build.Name);
         Assert.AreEqual("SHOU.Launcher.Core", build.OwnerAssembly);

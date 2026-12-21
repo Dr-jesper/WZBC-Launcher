@@ -10,7 +10,7 @@
     <RuntimeIdentifiers>osx-arm64;win-x64;win-arm64;linux-x64</RuntimeIdentifiers>
     <Deterministic>true</Deterministic>
     <UseSharedCompilation>false</UseSharedCompilation>
-    <Version>1.6.4</Version>
+    <Version>1.3.0</Version>
     <Authors>Conduit Club; PCL Community contributors</Authors>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)' == 'CI'">

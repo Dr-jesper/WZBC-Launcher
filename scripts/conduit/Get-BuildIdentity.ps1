@@ -15,7 +15,7 @@ $releaseSource = Get-Content -LiteralPath (Join-Path $repo 'PCL.Core/Conduit/Clu
 $declaredVersion = [regex]::Match($releaseSource, 'CurrentVersion = "([^"]+)"').Groups[1].Value
 $codename = [regex]::Match($releaseSource, 'CurrentCodename = "([^"]+)"').Groups[1].Value
 if ($metadata.PSObject.Properties['codename'] -and $metadata.codename -cne $codename) { throw 'metadata codename and ClubRelease.CurrentCodename must match.' }
-# ClubRelease may carry a channel suffix (1.2.0-wzbc.4); metadata.json keeps the numeric base.
+# ClubRelease may carry a channel suffix (e.g. 1.3.0-rc.1); metadata.json keeps the numeric base.
 $declaredBase = ($declaredVersion -split '-', 2)[0]
 if ($version -notmatch '^\d+\.\d+\.\d+$' -or $version -ne $declaredBase) {
     throw 'metadata.json and ClubRelease.CurrentVersion must contain the same numeric version.'

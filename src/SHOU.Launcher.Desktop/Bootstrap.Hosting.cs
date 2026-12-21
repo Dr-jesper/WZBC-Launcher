@@ -58,7 +58,7 @@ public static partial class Bootstrap
                 Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
         networkOptions = new();
         httpClient = new(new ConfigurableNetworkHandler(networkOptions)) { Timeout = TimeSpan.FromSeconds(40), MaxResponseContentBufferSize = 4 * 1024 * 1024 };
-        httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("WZBC-Launcher/1.6.4");
+        httpClient.DefaultRequestHeaders.UserAgent.ParseAdd("WZBC-Launcher/1.3.0");
         verifiedDownloader = new DownloadCoordinator(httpClient, new VerifiedDownloader(httpClient, networkOptions), networkOptions,
             warning => Console.Error.WriteLine(warning));
         platformServices = PlatformServicesFactory.Create(new(data, ArgumentValue("--java-path")), verifiedDownloader);
