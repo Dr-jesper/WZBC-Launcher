@@ -8,7 +8,7 @@ public partial class PageSetupUpdate
     public PageSetupUpdate()
     {
         InitializeComponent();
-        CurrentVersion.Text = "WZBC-Launcher " + ClubRelease.CurrentTag + " · 预览版\nSHOU-PCL 基线 v1.2.0";
+        CurrentVersion.Text = "WZBC-Launcher " + ClubRelease.CurrentTag + " · 正式版\nSHOU-PCL 基线 v1.2.0";
     }
     private void Check_Click(object sender, MouseButtonEventArgs e) => CheckUpdate();
     public async void CheckUpdate()
