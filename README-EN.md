@@ -38,7 +38,7 @@
   </tr>
 </table>
 
-The home page has the account panel on the left and the club info plus "Launch to" picker on the right. Server cards refresh every 30 seconds with the server icon, player count, ping, and colored MOTD; whichever card you pick is the server the game joins after launch. (The interface is in Chinese.)
+The home page has the account panel on the left and the club info plus "Launch to" picker on the right, on translucent glass cards that let the campus backdrop show through. Server cards refresh every 30 seconds with the server icon, player count, ping, and colored MOTD; whichever card you pick is the server the game joins after launch. (The interface is in Chinese.)
 
 ## The campus in Minecraft
 

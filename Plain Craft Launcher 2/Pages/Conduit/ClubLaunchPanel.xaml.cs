@@ -150,7 +150,9 @@ public partial class ClubLaunchPanel : UserControl
             UpdateDestination(selected);
             UpdateBadge();
             _ready = true;
+            ApplyGlass();
             ThemeService.ColorModeChanged += _OnColorModeChanged;
+            ThemeService.ColorThemeChanged += _OnColorThemeChanged;
             if (Config.Preference.Homepage.ClubIntro || Config.Preference.Homepage.ClubServers) StartStatusRefresh();
             if (!_entranceShown)
             {
@@ -163,12 +165,63 @@ public partial class ClubLaunchPanel : UserControl
         {
             _ready = false;
             ThemeService.ColorModeChanged -= _OnColorModeChanged;
+            ThemeService.ColorThemeChanged -= _OnColorThemeChanged;
             StopStatusRefresh();
         };
     }
 
     private void _OnColorModeChanged(bool isDarkMode, ColorTheme theme)
-        => Dispatcher.BeginInvoke(new Action(() => { foreach (var choice in _serverChoices) choice.RefreshMotd(); }));
+        => Dispatcher.BeginInvoke(new Action(() =>
+        {
+            ApplyGlass();
+            foreach (var choice in _serverChoices) choice.RefreshMotd();
+        }));
+
+    private void _OnColorThemeChanged(ColorTheme theme)
+        => Dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(ApplyGlass));
+
+    /// <summary>
+    ///     Liquid-glass surfaces for the club cards. The tint comes from the active
+    ///     palette's card background, so every theme keeps its own hue; only the
+    ///     alpha drops to let the campus backdrop through. Alphas are chosen so
+    ///     body text keeps at least the contrast MOTD colours are tuned for.
+    ///     Plain frozen brushes only: no live blur, so software rendering stays fast.
+    /// </summary>
+    internal void ApplyGlass()
+    {
+        var dark = ThemeService.IsDarkMode;
+        var tint = (TryFindResource("ColorBrushTransparentBackground") as SolidColorBrush)?.Color
+                   ?? (dark ? Color.FromRgb(0x1F, 0x16, 0x24) : Color.FromRgb(0xFB, 0xFB, 0xFB));
+        var accent = (TryFindResource("ColorBrush8") as SolidColorBrush)?.Color ?? Color.FromRgb(0xF3, 0xE8, 0xF8);
+        Color WithAlpha(Color c, double a) => Color.FromArgb((byte)Math.Round(a * 255), c.R, c.G, c.B);
+        var white = Colors.White;
+
+        // Card brushes stay unfrozen: MyCard animates its background between themes.
+        var cardColor = WithAlpha(tint, dark ? 0.70 : 0.62);
+        IntroCard.BackgroundBrush = new SolidColorBrush(cardColor);
+        ServersCard.BackgroundBrush = new SolidColorBrush(cardColor);
+
+        Resources["ClubGlassTile"] = _FreezeBrush(new SolidColorBrush(WithAlpha(tint, dark ? 0.58 : 0.66)));
+        Resources["ClubGlassTileHover"] = _FreezeBrush(new SolidColorBrush(WithAlpha(white, dark ? 0.07 : 0.24)));
+        Resources["ClubGlassBadge"] = _FreezeBrush(new SolidColorBrush(WithAlpha(accent, dark ? 0.55 : 0.70)));
+        Resources["ClubGlassEdge"] = _FreezeBrush(new LinearGradientBrush(new GradientStopCollection
+        {
+            new(WithAlpha(white, dark ? 0.30 : 0.85), 0),
+            new(WithAlpha(white, dark ? 0.08 : 0.30), 0.45),
+            new(WithAlpha(white, dark ? 0.05 : 0.18), 1)
+        }, 90));
+        Resources["ClubGlassSheen"] = _FreezeBrush(new LinearGradientBrush(new GradientStopCollection
+        {
+            new(WithAlpha(white, dark ? 0.06 : 0.26), 0),
+            new(WithAlpha(white, 0), 0.55)
+        }, 90));
+    }
+
+    private static T _FreezeBrush<T>(T brush) where T : Brush
+    {
+        brush.Freeze();
+        return brush;
+    }
 
     private void Server_Checked(object sender, RoutedEventArgs e)
     {

@@ -22,10 +22,24 @@
    </Setter>
   </Style>
   <QuadraticEase x:Key="CardEase" EasingMode="EaseOut" />
+  <!-- Glass brushes: defaults for the designer; ClubLaunchPanel.ApplyGlass()
+       replaces them from the active palette and light/dark mode. -->
+  <SolidColorBrush x:Key="ClubGlassTile" Color="#8CFFFFFF" />
+  <SolidColorBrush x:Key="ClubGlassTileHover" Color="#33FFFFFF" />
+  <SolidColorBrush x:Key="ClubGlassBadge" Color="#99F3E8F8" />
+  <LinearGradientBrush x:Key="ClubGlassEdge" StartPoint="0,0" EndPoint="0,1">
+   <GradientStop Color="#D9FFFFFF" Offset="0" />
+   <GradientStop Color="#40FFFFFF" Offset="0.45" />
+   <GradientStop Color="#26FFFFFF" Offset="1" />
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="ClubGlassSheen" StartPoint="0,0" EndPoint="0,1">
+   <GradientStop Color="#40FFFFFF" Offset="0" />
+   <GradientStop Color="#00FFFFFF" Offset="0.55" />
+  </LinearGradientBrush>
   <Style x:Key="DestinationButton" TargetType="RadioButton">
    <Setter Property="Foreground" Value="{DynamicResource ColorBrushGray1}" />
-   <Setter Property="Background" Value="{DynamicResource ColorBrushWhite}" />
-   <Setter Property="BorderBrush" Value="{DynamicResource ColorBrushGray6}" />
+   <Setter Property="Background" Value="{DynamicResource ClubGlassTile}" />
+   <Setter Property="BorderBrush" Value="{DynamicResource ClubGlassEdge}" />
    <Setter Property="Cursor" Value="Hand" />
    <Setter Property="Margin" Value="0,0,8,8" />
    <Setter Property="MinHeight" Value="76" />
@@ -37,7 +51,11 @@
       <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5">
        <Grid.RenderTransform><TranslateTransform x:Name="Lift" /></Grid.RenderTransform>
        <Border x:Name="Shadow" CornerRadius="8" Background="{DynamicResource ColorBrush2}" Opacity="0" Margin="2,3,2,-2" />
+       <!-- Liquid-glass tile: translucent fill, a top sheen and a bright 1px rim
+            let the campus backdrop show through while text stays on a calm surface. -->
        <Border x:Name="Frame" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="8" />
+       <Border x:Name="Sheen" Background="{DynamicResource ClubGlassSheen}" CornerRadius="8" Margin="1" IsHitTestVisible="False" />
+       <Border x:Name="HoverGlow" Background="{DynamicResource ClubGlassTileHover}" CornerRadius="8" Margin="1" Opacity="0" IsHitTestVisible="False" />
        <Border x:Name="SelectedFill" Background="{DynamicResource ColorBrush8}" CornerRadius="8" Opacity="0" />
        <Border x:Name="HoverRing" BorderBrush="{DynamicResource ColorBrush3}" BorderThickness="1" CornerRadius="8" Opacity="0" />
        <Border x:Name="SelectedRing" BorderBrush="{DynamicResource ColorBrush2}" BorderThickness="2" CornerRadius="8" Opacity="0" />
@@ -57,6 +75,7 @@
           <Storyboard>
            <DoubleAnimation Storyboard.TargetName="Lift" Storyboard.TargetProperty="Y" To="-2" Duration="0:0:0.16" EasingFunction="{StaticResource CardEase}" />
            <DoubleAnimation Storyboard.TargetName="HoverRing" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.16" />
+           <DoubleAnimation Storyboard.TargetName="HoverGlow" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.16" />
            <DoubleAnimation Storyboard.TargetName="Shadow" Storyboard.TargetProperty="Opacity" To="0.12" Duration="0:0:0.16" />
           </Storyboard>
          </BeginStoryboard>
@@ -66,6 +85,7 @@
           <Storyboard>
            <DoubleAnimation Storyboard.TargetName="Lift" Storyboard.TargetProperty="Y" To="0" Duration="0:0:0.2" EasingFunction="{StaticResource CardEase}" />
            <DoubleAnimation Storyboard.TargetName="HoverRing" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" />
+           <DoubleAnimation Storyboard.TargetName="HoverGlow" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" />
            <DoubleAnimation Storyboard.TargetName="Shadow" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" />
           </Storyboard>
          </BeginStoryboard>
@@ -75,7 +95,7 @@
         <Trigger.EnterActions>
          <BeginStoryboard>
           <Storyboard>
-           <DoubleAnimation Storyboard.TargetName="SelectedFill" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.22" />
+           <DoubleAnimation Storyboard.TargetName="SelectedFill" Storyboard.TargetProperty="Opacity" To="0.62" Duration="0:0:0.22" />
            <DoubleAnimation Storyboard.TargetName="SelectedRing" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.22" />
            <DoubleAnimation Storyboard.TargetName="Tick" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18" />
            <DoubleAnimation Storyboard.TargetName="TickScale" Storyboard.TargetProperty="ScaleX" To="1" Duration="0:0:0.28">
@@ -108,9 +128,11 @@
  </UserControl.Resources>
  <StackPanel>
   <local:MyCard x:Name="IntroCard" Margin="0,0,0,15">
+   <Grid>
+   <Border BorderBrush="{DynamicResource ClubGlassEdge}" BorderThickness="1" CornerRadius="5" IsHitTestVisible="False" />
    <StackPanel Margin="20,18">
     <DockPanel>
-     <Border x:Name="ClubOnlineBadge" DockPanel.Dock="Right" Margin="12,0,0,0" Padding="10,4" Background="{DynamicResource ColorBrush8}" CornerRadius="6"
+     <Border x:Name="ClubOnlineBadge" DockPanel.Dock="Right" Margin="12,0,0,0" Padding="10,4" Background="{DynamicResource ClubGlassBadge}" BorderBrush="{DynamicResource ClubGlassEdge}" BorderThickness="1" CornerRadius="8"
              ToolTip="正在读取服务器状态。">
       <StackPanel>
        <TextBlock x:Name="ClubOnlineLabel" Text="所选入口在线" FontSize="11" HorizontalAlignment="Center" Opacity="0.75" />
@@ -138,8 +160,11 @@
      <TextBlock Text="QQ群 788564340" VerticalAlignment="Center" FontSize="12" />
     </WrapPanel>
    </StackPanel>
+   </Grid>
   </local:MyCard>
   <local:MyCard x:Name="ServersCard" Title="启动后前往" Margin="0,0,0,15">
+   <Grid>
+   <Border BorderBrush="{DynamicResource ClubGlassEdge}" BorderThickness="1" CornerRadius="5" IsHitTestVisible="False" />
    <StackPanel Margin="20,40,12,14">
     <ItemsControl x:Name="Servers">
      <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="2" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -179,6 +204,7 @@
      <TextBlock x:Name="DestinationHint" FontWeight="SemiBold" Foreground="{DynamicResource ColorBrush2}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
     </DockPanel>
    </StackPanel>
+   </Grid>
   </local:MyCard>
  </StackPanel>
 </UserControl>
