@@ -97,7 +97,7 @@ Check the [joining guide](https://wzbcmc.cn/servers.html) for current server ver
 
 ## Building from source
 
-Requires Windows x64 and the .NET 10 SDK. Non-ASCII source paths are fine.
+Requires Windows x64 and the .NET 10 SDK. Non-ASCII source paths are fine.`n`nThe repository also contains the cross-platform desktop source for Windows and macOS. Official macOS packages are built through GitHub Actions.
 
 ```powershell
 # Run tests
@@ -124,3 +124,4 @@ See [.env.example](.env.example) for the credential format. Only `PCL_MS_CLIENT_
 ## License
 
 Mixed licensing: `Plain Craft Launcher 2/` keeps the PCL limited distribution license in [LICENCE](Plain%20Craft%20Launcher%202/LICENCE); the rest of the code is under the root [Apache-2.0](LICENSE) license and per-file notices; third-party dependencies keep their own licenses. See [LICENSING.md](LICENSING.md).
+

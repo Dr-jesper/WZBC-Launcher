@@ -38,7 +38,7 @@
   </tr>
 </table>
 
-首页左侧是账号区，右侧是社团信息和“启动后前往”，卡片用半透明的玻璃质感，背后的校园轮播能透出来。服务器卡片每 30 秒刷新一次，显示服务器图标、在线人数、延迟和彩色 MOTD；选中哪张卡片，游戏启动后就自动进哪个服。
+首页左侧是账号区，右侧是社团信息和“启动后前往”，半透明卡片能透出后面的校园轮播。服务器卡片每 30 秒刷新一次，显示图标、人数、延迟和彩色 MOTD；选中哪张，启动游戏就自动进哪个服。
 
 ## 校园实景
 
@@ -108,19 +108,20 @@ dotnet test PCL.Launcher.Test/PCL.Launcher.Test.csproj -c Beta -p:Platform=x64
 ./scripts/conduit/Publish.ps1 -EnvFile 'D:\secrets\wzbc.env' -OutputRoot artifacts/check -BuildOnly
 ```
 
-凭据格式见 [.env.example](.env.example)，只读取 `PCL_MS_CLIENT_ID`（Microsoft 公开应用 ID）和 `PCL_CURSEFORGE_API_KEY`，进程环境变量优先。构建脚本不会执行凭据文件，也不会把它打进发行包；构建结束会检查配置项是否已嵌入 EXE，日志只输出 True/False，不打印具体值。不填凭据也能编译，只是对应的在线功能保持关闭。详见 [构建文档](docs/wzbc/BUILD.md)。
+凭据格式见 [.env.example](.env.example)，只读取 `PCL_MS_CLIENT_ID`（Microsoft 公开应用 ID）和 `PCL_CURSEFORGE_API_KEY`，进程环境变量优先。构建脚本不会执行凭据文件，也不会把它打进发行包；构建结束会检查配置项是否已嵌入 EXE，日志只输出 True/False，不打印具体值。不填也能编译，只是对应在线功能保持关闭。详见 [构建文档](docs/wzbc/BUILD.md)。
 
-## 相关文档
+仓库同时包含跨平台桌面端源码（Windows / macOS，macOS 正式包通过 GitHub Actions 构建）。`n`n## 相关文档
 
 - [隐私说明](PRIVACY.md) · [使用条款](TERMS.md) · [安全报告](SECURITY.md) · [许可范围](LICENSING.md)
 - [账号准入策略](docs/wzbc/ACCOUNT-ADMISSION.md) · [构建文档](docs/wzbc/BUILD.md) · [当前限制](docs/wzbc/PENDING.md) · [定制说明](docs/wzbc/CUSTOMIZATION.md)
 
 ## 署名与致谢
 
-- **作者**：[Dr-jesper](https://github.com/Dr-jesper)，负责开发、发布与支持。联系邮箱：[1175234170@qq.com](mailto:1175234170@qq.com)。
+- **维护**：[Dr-jesper](https://github.com/Dr-jesper)（负责发布与支持）。校名仅用于说明社团背景，本项目未获温州商学院官方背书。联系邮箱：[1175234170@qq.com](mailto:1175234170@qq.com)。
 - **社团与素材**：校园复建作品和社团标志由温州商学院 Minecraft 社创作，权利归原作者及社团所有，仅授权本项目使用。校名只用于说明社团背景，本项目未获温州商学院官方背书。
 - **上游项目**：基于 [Conduit-Club/SHOU-Launcher](https://github.com/Conduit-Club/SHOU-Launcher)（SHOU-PCL，原社团版作者 Moeary）、[PCL Community 的 PCL-CE](https://github.com/PCL-Community/PCL-CE) 和 [龙腾猫跃的 Plain Craft Launcher](https://github.com/Meloong-Git/PCL)。喜欢的话也可以 [赞助原作者](https://ifdian.net/a/LTCat)。
 
 ## 许可证
 
 本项目采用混合许可：`Plain Craft Launcher 2/` 目录沿用其 [LICENCE](Plain%20Craft%20Launcher%202/LICENCE) 中的 PCL 分发有限许可；其余源码适用根目录 [Apache-2.0](LICENSE) 及各文件头部声明；第三方依赖遵循各自许可证。完整范围见 [LICENSING.md](LICENSING.md)。
+
