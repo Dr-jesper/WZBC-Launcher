@@ -123,8 +123,16 @@ foreach ($file in Get-ChildItem -LiteralPath $mac -File -Recurse) {
     # Follow Avalonia's explicit per-file signing order, then sign the apphost/bundle last.
     # codesign stores generic-file signatures in xattrs; ditto preserves them in the archive.
     if ($file.Name -eq 'SHOU.Launcher.Desktop') { continue }
-    & /usr/bin/codesign --force --sign $signing.identity @signArgs $file.FullName 2>&1 | Out-Host
-    if ($LASTEXITCODE -ne 0) { throw "Local native signing failed: $($file.Name)" }
+    # Runtime-pack binaries arrive with Microsoft's timestamped signature; replacing it in place can
+    # fail with "timestamps differ" on hosted runners. Strip it first (no-op for unsigned files).
+    if ($kind -match 'Mach-O') { & /usr/bin/codesign --remove-signature $file.FullName 2>&1 | Out-Null }
+    $signed=$false
+    foreach ($attempt in 1..2) {
+        & /usr/bin/codesign --force --sign $signing.identity @signArgs $file.FullName 2>&1 | Out-Host
+        if ($LASTEXITCODE -eq 0) { $signed=$true; break }
+        Start-Sleep -Seconds 2
+    }
+    if (-not $signed) { throw "Local native signing failed: $($file.Name)" }
     & /usr/bin/codesign --verify --strict $file.FullName
     if ($LASTEXITCODE -ne 0) { throw "Individual signature verification failed: $($file.Name)" }
 }
