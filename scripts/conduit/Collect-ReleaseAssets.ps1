@@ -65,16 +65,26 @@ foreach($file in @($distRoots | ForEach-Object {Get-ChildItem -LiteralPath $_ -F
             Assert-WindowsMachine $entry $(if($info.runtime -eq 'win-x64'){0x8664}else{0xaa64})
             if($info.payload.name -cne $entry.FullName -or $info.payload.bytes -ne $entry.Length -or $info.payload.sha256 -cne (EntryHash $entry)){throw 'Windows payload differs from the verified single-file build.'}
         }else{
-            $broker=$zip.GetEntry('WZBC-Launcher.app/Contents/Helpers/WZBC.CredentialBroker')
-            $embedded=$zip.GetEntry('WZBC-Launcher.app/Contents/MacOS/BUILD-INFO.json')
-            if(-not $zip.GetEntry('WZBC-Launcher.app/Contents/Info.plist') -or -not $zip.GetEntry('WZBC-Launcher.app/Contents/MacOS/SHOU.Launcher.Core.dll') -or
-               -not $broker -or -not $embedded){throw 'Mac release is missing its app, managed payload or credential component.'}
-            if((EntryHash $broker) -cne $manifest.payload_sha256 -or $info.signing_identity -ne $manifest.signing_identity -or
-               $info.credential_broker.frozen_payload_sha256 -cne $manifest.payload_sha256){throw 'Mac frozen credential/signing identity changed.'}
+            $app='WZBC-Launcher.app/Contents/'
+            $broker=$zip.GetEntry($app+'Helpers/SHOU.CredentialBroker')
+            $embedded=$zip.GetEntry($app+'MacOS/BUILD-INFO.json')
+            if(-not $zip.GetEntry($app+'Info.plist') -or -not $zip.GetEntry($app+'MacOS/SHOU.Launcher.Core.dll') -or -not $embedded){
+                throw 'Mac release is missing its app, managed payload or build metadata.'}
+            if($info.signing_identity -eq '-'){
+                # Ad-hoc package (no fixed certificate): it must not carry the frozen broker,
+                # and every evidence file must say so.
+                if($broker -or $info.credential_broker.included -ne $false){throw 'Ad-hoc Mac release must not ship the frozen credential component.'}
+                $expectedIdentity='-'
+            }else{
+                if(-not $broker){throw 'Mac release is missing its app, managed payload or credential component.'}
+                if((EntryHash $broker) -cne $manifest.payload_sha256 -or $info.signing_identity -ne $manifest.signing_identity -or
+                   $info.credential_broker.frozen_payload_sha256 -cne $manifest.payload_sha256){throw 'Mac frozen credential/signing identity changed.'}
+                $expectedIdentity=$manifest.signing_identity
+            }
             if((EntryHash $embedded) -cne (Get-FileHash -LiteralPath $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()){throw 'Mac embedded and external build metadata differ.'}
             foreach($document in @('SIGNING-INFO.json','CREDENTIAL-BROKER-INFO.json')){
                 $signed=Get-Content -Raw -LiteralPath (Join-Path $file.DirectoryName $document) | ConvertFrom-Json
-                if($signed.identity -ne $manifest.signing_identity){throw 'Mac signing evidence belongs to another identity.'}
+                if($signed.identity -ne $expectedIdentity){throw 'Mac signing evidence belongs to another identity.'}
             }
         }
     }finally{$zip.Dispose()}

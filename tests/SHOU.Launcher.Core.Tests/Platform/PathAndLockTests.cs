@@ -41,9 +41,9 @@ public sealed class PathAndLockTests
         var fixture = new PlatformFixture();
         var paths = new AppPaths(new PlatformOptions(), PlatformFixture.Context(LauncherOS.MacOS),
             executableDirectory: fixture.Child("readonly.app"), homeDirectory: fixture.Root, temporaryDirectory: fixture.Child("temp"));
-        Assert.AreEqual(fixture.Child(Path.Combine("Library", "Application Support", "SHOU-Launcher")), paths.DataDirectory);
-        Assert.AreEqual(fixture.Child(Path.Combine("Library", "Caches", "SHOU-Launcher")), paths.CacheDirectory);
-        Assert.AreEqual(fixture.Child(Path.Combine("Library", "Logs", "SHOU-Launcher")), paths.LogsDirectory);
+        Assert.AreEqual(fixture.Child(Path.Combine("Library", "Application Support", "WZBC-Launcher")), paths.DataDirectory);
+        Assert.AreEqual(fixture.Child(Path.Combine("Library", "Caches", "WZBC-Launcher")), paths.CacheDirectory);
+        Assert.AreEqual(fixture.Child(Path.Combine("Library", "Logs", "WZBC-Launcher")), paths.LogsDirectory);
         Assert.IsFalse(Directory.Exists(paths.CacheDirectory));
     }
 

@@ -101,7 +101,7 @@ public sealed partial class SettingsPageViewModel
         OpenProjectCommand = OpenLink("打开社团源码", "https://github.com/Dr-jesper/WZBC-Launcher");
         OpenReleasesCommand = OpenLink("打开发行页", "https://github.com/Dr-jesper/WZBC-Launcher/releases");
         OpenFeedbackCommand = OpenLink("打开问题列表", "https://github.com/Dr-jesper/WZBC-Launcher/issues");
-        OpenClubCommand = OpenLink("打开社团主页", "https://conduit-club.github.io/");
+        OpenClubCommand = OpenLink("打开社团主页", "https://wzbcmc.cn/");
         ShowLiveLogsCommand = Command(() => Owner.SelectedPage = Owner.Logs);
         _presentationStore = new(DataDirectory);
         try { _savedPresentation = _presentationStore.Load(); }

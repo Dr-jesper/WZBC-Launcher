@@ -68,12 +68,12 @@ public sealed class WpfShellStyleTests
             foreach (var dark in new[] { false, true })
             {
                 window.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
-                var foreground = dark ? "#F0DDEB" : "#5C3A54";
-                var muted = dark ? "#BEA8B9" : "#927B8B";
-                var surface = dark ? "#302634" : "#FCF6FB";
-                var border = dark ? "#49384A" : "#EADDE6";
-                var selection = dark ? "#233E4D" : "#EDF8FE";
-                var selectionForeground = dark ? "#8ED6F4" : "#26799F";
+                var foreground = dark ? "#F6F1F8" : "#30113F";
+                var muted = dark ? "#C8B8D1" : "#6F6476";
+                var surface = dark ? "#291D30" : "#FCFAFD";
+                var border = dark ? "#3D2D46" : "#E3D7E9";
+                var selection = dark ? "#3B2047" : "#EDE1F3";
+                var selectionForeground = dark ? "#D9B3ED" : "#5F1885";
                 foreach (var isChecked in new bool?[] { false, true, null })
                 {
                     checkBox.IsChecked = isChecked; radio.IsChecked = isChecked == true;
@@ -123,14 +123,14 @@ public sealed class WpfShellStyleTests
             foreach (var dark in new[] { false, true })
             {
                 window.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
-                var foreground = dark ? "#F0DDEB" : "#5C3A54";
-                var muted = dark ? "#BEA8B9" : "#927B8B";
-                var sidebar = dark ? "#2B222F" : "#FFF9FC";
-                var hover = dark ? "#493047" : "#FBE8F4";
-                var surface = dark ? "#302634" : "#FCF6FB";
-                var border = dark ? "#49384A" : "#EADDE6";
-                var selection = dark ? "#233E4D" : "#EDF8FE";
-                var focusBorder = dark ? "#8ED6F4" : "#26799F";
+                var foreground = dark ? "#F6F1F8" : "#30113F";
+                var muted = dark ? "#C8B8D1" : "#6F6476";
+                var sidebar = dark ? "#241A2A" : "#F1E9F5";
+                var hover = dark ? "#3B2047" : "#F1E9F5";
+                var surface = dark ? "#291D30" : "#FCFAFD";
+                var border = dark ? "#3D2D46" : "#E3D7E9";
+                var selection = dark ? "#3B2047" : "#EDE1F3";
+                var focusBorder = dark ? "#D9B3ED" : "#5F1885";
                 foreach (var state in new[] { "normal", "pointerover", "pressed", "focus", "disabled", "disabled-pointerover" })
                 {
                     State(combo, state); State(numeric, state); State(textBox, state);
@@ -195,17 +195,17 @@ public sealed class WpfShellStyleTests
                 if (state.Length > 0) { ((IPseudoClasses)navigation.Classes).Add(state); ((IPseudoClasses)server.Classes).Add(state); }
                 Pump(window);
                 ColorIs("#FFFFFF", Presenter(navigation).Background);
-                ColorIs("#26799F", Presenter(navigation).Foreground);
-                ColorIs("#26799F", navigation.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "启动").Foreground);
-                ColorIs("#EDF8FE", Presenter(server).Background);
-                ColorIs("#AC2F6C", Presenter(server).BorderBrush);
-                ColorIs("#5C3A54", Presenter(server).Foreground);
-                ColorIs("#5C3A54", server.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "只启动游戏").Foreground);
+                ColorIs("#5F1885", Presenter(navigation).Foreground);
+                ColorIs("#5F1885", navigation.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "启动").Foreground);
+                ColorIs("#EDE1F3", Presenter(server).Background);
+                ColorIs("#5F1885", Presenter(server).BorderBrush);
+                ColorIs("#30113F", Presenter(server).Foreground);
+                ColorIs("#30113F", server.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "只启动游戏").Foreground);
                 Assert.True(server.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single(path => path.Classes.Contains("serverSelectionCheck")).IsVisible);
                 if (state.Length > 0) { ((IPseudoClasses)navigation.Classes).Remove(state); ((IPseudoClasses)server.Classes).Remove(state); }
             }
             var other = selector.GetVisualDescendants().OfType<ListBoxItem>().Single(item => !item.IsSelected);
-            ColorIs("#5C3A54", other.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "社团生存").Foreground);
+            ColorIs("#30113F", other.GetVisualDescendants().OfType<TextBlock>().Single(t => t.Text == "社团生存").Foreground);
             Assert.False(other.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single(path => path.Classes.Contains("serverSelectionCheck")).IsVisible);
             selector.SelectedItem = other.DataContext; Pump(window);
             Assert.True(other.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().Single(path => path.Classes.Contains("serverSelectionCheck")).IsVisible);

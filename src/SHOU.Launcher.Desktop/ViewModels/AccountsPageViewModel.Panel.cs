@@ -32,9 +32,11 @@ public sealed partial class AccountsPageViewModel
     public bool IsMicrosoftChannel => SelectedProvider.Id == "microsoft";
     public bool IsLittleSkinChannel => SelectedProvider.Id == "littleskin";
     public bool IsMuaChannel => SelectedProvider.Id == "mua";
+    public bool IsWzbcChannel => SelectedProvider.Id == "wzbc";
     public string MicrosoftChannelTitle => Localization.UiLocalization.Instance.Format("微软正版登录（{0}）", Accounts.Count(a => a.Kind == AccountKind.Microsoft));
     public string LittleSkinChannelTitle => Localization.UiLocalization.Instance.Format("LittleSkin 登录（{0}）", CountProvider("littleskin"));
     public string MuaChannelTitle => Localization.UiLocalization.Instance.Format("MUA 登录（{0}）", CountProvider("mua"));
+    public string WzbcChannelTitle => Localization.UiLocalization.Instance.Format("WZBC 皮肤站（{0}）", CountProvider("wzbc"));
     public string OfflineChannelTitle => Localization.UiLocalization.Instance.Format("离线登录（{0}）", Accounts.Count(a => a.Kind == AccountKind.Offline));
     public string ChannelTitle => ShowAllAccounts ? Localization.UiLocalization.Instance.Format("全部账户（{0} 个角色）", Accounts.Count) : Localization.UiLocalization.Instance.Format("{0}（{1} 个角色）", Localization.UiLocalization.Instance.Text(SelectedProvider.Name), ChannelAccounts.Count);
     public string AllAccountsButtonLabel => ShowAllAccounts ? "隐藏" : "全部";
@@ -68,7 +70,7 @@ public sealed partial class AccountsPageViewModel
         RequestRemovalCommand = Command(() => { ShowRemoval = true; ConfirmRemoval = false; }, () => CanEdit && SelectedChannelAccount is not null);
         CancelRemovalCommand = Command(() => { ShowRemoval = false; ConfirmRemoval = false; });
         OpenProviderWebsiteCommand = AsyncCommand(() => Owner.RunControlAsync("打开登录渠道官网", ct => Owner.ExternalLauncher.OpenUriAsync(new Uri(SelectedProvider.Id switch
-        { "mua" => "https://skin.mualliance.ltd/", "littleskin" => "https://littleskin.cn/", _ => throw new InvalidOperationException("此渠道没有皮肤站入口。") }), ct)), () => IsYggdrasil);
+        { "mua" => "https://skin.mualliance.ltd/", "littleskin" => "https://littleskin.cn/", "wzbc" => "https://skin.wzbcmc.cn/", _ => throw new InvalidOperationException("此渠道没有皮肤站入口。") }), ct)), () => IsYggdrasil);
         _panelReady = true;
     }
 
@@ -85,10 +87,11 @@ public sealed partial class AccountsPageViewModel
         var endpoint = uri.AbsoluteUri.TrimEnd('/');
         if (endpoint.Equals("https://skin.mualliance.ltd/api/yggdrasil", StringComparison.OrdinalIgnoreCase)) return "mua";
         if (endpoint.Equals("https://littleskin.cn/api/yggdrasil", StringComparison.OrdinalIgnoreCase)) return "littleskin";
+        if (endpoint.Equals("https://skin.wzbcmc.cn/api/yggdrasil", StringComparison.OrdinalIgnoreCase)) return "wzbc";
         return null;
     }
     public static string SourceName(AccountProfile account) => ProviderId(account) switch
-    { "offline" => "离线角色", "microsoft" => "微软正版", "mua" => "MUA Union", "littleskin" => "LittleSkin", _ => "其他认证来源" };
+    { "offline" => "离线角色", "microsoft" => "微软正版", "mua" => "MUA Union", "littleskin" => "LittleSkin", "wzbc" => "WZBC 皮肤站", _ => "其他认证来源" };
     private void RefreshAccountPanel()
     {
         if (!_panelReady) return;
@@ -106,14 +109,14 @@ public sealed partial class AccountsPageViewModel
             SelectProviderForAccount(initial); _initialAccountApplied = true; IsAddingAccount = false;
         }
         UpdateChannelAccounts();
-        foreach (var property in new[] { nameof(MicrosoftChannelTitle), nameof(LittleSkinChannelTitle), nameof(MuaChannelTitle), nameof(OfflineChannelTitle), nameof(ChannelTitle) }) OnPropertyChanged(property);
+        foreach (var property in new[] { nameof(MicrosoftChannelTitle), nameof(LittleSkinChannelTitle), nameof(MuaChannelTitle), nameof(WzbcChannelTitle), nameof(OfflineChannelTitle), nameof(ChannelTitle) }) OnPropertyChanged(property);
     }
     private void UpdateChannelAccounts()
     {
         if (!_panelReady) return;
         var accounts = Accounts.Where(a => ProviderId(a) == SelectedProvider.Id).ToArray();
         if (!ChannelAccounts.SequenceEqual(accounts)) { ChannelAccounts.Clear(); foreach (var account in accounts) ChannelAccounts.Add(account); }
-        foreach (var property in new[] { nameof(IsOfflineChannel), nameof(IsMicrosoftChannel), nameof(IsLittleSkinChannel), nameof(IsMuaChannel), nameof(ChannelTitle) }) OnPropertyChanged(property);
+        foreach (var property in new[] { nameof(IsOfflineChannel), nameof(IsMicrosoftChannel), nameof(IsLittleSkinChannel), nameof(IsMuaChannel), nameof(IsWzbcChannel), nameof(ChannelTitle) }) OnPropertyChanged(property);
         NotifySelectedAccount();
     }
     private void NotifySelectedAccount()

@@ -1,12 +1,8 @@
-# 社团视觉素材
+# 社团素材
 
-本目录使用潮涌核心社网站现有素材，2026-10-02 获取，用于社团启动器品牌与首页轮播。
+- `club-logo.png`：WZBC MC 社团标识（与 Windows 版 `Plain Craft Launcher 2/Images/Wzbc/club-logo.png` 相同）。
+- `app-icon.png`：1024 px 圆角紫底应用图标母版，由 `scripts/conduit/New-ClubIcon.ps1 -MacIconPng` 从社团标识生成；macOS `.app` 的 `.icns` 与窗口图标都用它，和 Windows `club.ico` 同一套圆角与配色。
 
-- `club-logo.png`：https://conduit-club.github.io/img/brand/velocity-server-icon.png
-- `campus-lake.jpg`：https://conduit-club.github.io/img/screenshots/shou/campus-lake.jpg
-- `spawn-plaza.jpg`：https://conduit-club.github.io/img/screenshots/smp/spawn-plaza.jpg
-- `spawn-statues.jpg`：https://conduit-club.github.io/img/screenshots/create/spawn-statues.jpg
-
-`club.ico` 为原图标按最近邻缩放生成的 16/32/48/64/128/256 像素 Windows 图标，`club-splash.png` 为 256 像素启动图，不改动原画面内容。首页直接加载内置实景图片，通过 WPF 实时虚化、裁剪和淡入轮播，不在启动时联网下载。
+首页轮播直接引用 `Plain Craft Launcher 2/Images/Wzbc/campus-*.jpg`（来源与处理记录见 `docs/wzbc/ASSETS.json`），不在此处复制。
 
 素材归属原作者及社团；此处的社团使用不意味着另行授予第三方素材许可。

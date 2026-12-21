@@ -12,6 +12,10 @@
 
 `manifest.json` 记录源码与产物哈希、cdhash、签名身份、编译器、SDK 和最低系统版本。
 Git 对二进制禁用文本转换，对源码固定 LF；文件只包含公开代码签名证书，不含签名私钥。
+> WZBC 现状：`frozen-arm64-v1` 仍是上游 Conduit 证书签名、上游标识的旧组件，与本仓库
+> `credential_broker.c`（`cn.wzbcmc.launcher`）不再对应。ad-hoc 包（目前 CI 的默认产物）不打包该组件，
+> 走本地凭据存储；配置固定签名身份后，先用下面的命令以同一身份重建组件，再出签名包。
+
 需要修改组件本身或迁移签名身份时，明确执行：
 
 ```sh
@@ -23,10 +27,10 @@ python3 scripts/macos/build_credential_broker.py
 
 ## 访问边界
 
-- 组件只接受同一证书签名、标识精确为 `club.conduit.shou.launcher` 的直接父进程。
+- 组件只接受同一证书签名、标识精确为 `cn.wzbcmc.launcher` 的直接父进程。
   校验运行中的父进程，并验证完整应用包及嵌套代码，包含托管程序集和资源；收到请求后再次核验。
 - 主程序在发送任何凭据前验证运行中的子进程：证书相同、标识精确为
-  `club.conduit.shou.launcher.credentials.v1`，且启用 hardened runtime。
+  `cn.wzbcmc.launcher.credentials.v1`，且启用 hardened runtime。
   组件没有 JIT、调试或关闭库验证等例外 entitlement。
 - 数据只经过匿名 stdin/stdout 管道；不出现在 argv、环境变量、临时文件或日志。
   消息长度受限，临时输入和响应缓冲区在使用后清理；错误不回显凭据。

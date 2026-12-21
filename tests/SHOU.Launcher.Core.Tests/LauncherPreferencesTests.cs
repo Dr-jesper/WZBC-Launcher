@@ -21,13 +21,13 @@ public sealed class LauncherPreferencesTests
         {
             Assert.AreEqual("api.github.com", request.RequestUri!.Host);
             Assert.IsNull(request.Headers.Authorization); Assert.IsFalse(request.Headers.Contains("x-api-key"));
-            return Task.FromResult(ScriptedHttpHandler.Json("[{\"draft\":false,\"tag_name\":\"v9.0.0\",\"name\":\"Release\",\"body\":\"Release notes\",\"published_at\":\"2026-11-07T00:00:00Z\",\"html_url\":\"https://github.com/Conduit-Club/SHOU-Launcher/releases/tag/v9.0.0\",\"prerelease\":false,\"assets\":[{\"name\":\"installer.exe\"}]}]"));
+            return Task.FromResult(ScriptedHttpHandler.Json("[{\"draft\":false,\"tag_name\":\"v9.0.0\",\"name\":\"Release\",\"body\":\"Release notes\",\"published_at\":\"2026-11-07T00:00:00Z\",\"html_url\":\"https://github.com/Dr-jesper/WZBC-Launcher/releases/tag/v9.0.0\",\"prerelease\":false,\"assets\":[{\"name\":\"installer.exe\"}]}]"));
         }));
         var downloader = new VerifiedDownloader(http); var platform = TestPlatformServices.Create(new(TestFiles.Root()), downloader);
         await using var processes = (ProcessRunner)platform.Processes;
         await using var service = new LauncherService(platform, http, downloader, new NetworkOptions(), publicInformationHttp: http);
         var release = (await service.CheckLauncherReleasesAsync()).Single(); Assert.AreEqual("Release notes", release.Notes);
-        Assert.AreEqual("https://github.com/Conduit-Club/SHOU-Launcher/releases/tag/v9.0.0", release.Page.AbsoluteUri);
+        Assert.AreEqual("https://github.com/Dr-jesper/WZBC-Launcher/releases/tag/v9.0.0", release.Page.AbsoluteUri);
         Assert.IsFalse(typeof(ILauncherInformationService).GetMethods().Any(m => m.Name.Contains("DownloadLauncher")));
         Assert.IsFalse(typeof(LauncherBehavior).GetProperties().Any(p => p.Name == "CheckUpdatesOnStartup"));
     }
@@ -40,7 +40,7 @@ public sealed class LauncherPreferencesTests
             count++; Assert.IsNull(request.Headers.Authorization); Assert.IsFalse(request.Headers.Contains("Cookie"));
             var result = new HttpResponseMessage(HttpStatusCode.Redirect); result.Headers.Location = new("http://github.com/insecure"); return Task.FromResult(result);
         })));
-        using var message = new HttpRequestMessage(HttpMethod.Get, "https://github.com/Conduit-Club/SHOU-Launcher/releases/download/v2/a.zip");
+        using var message = new HttpRequestMessage(HttpMethod.Get, "https://github.com/Dr-jesper/WZBC-Launcher/releases/download/v2/a.zip");
         message.Headers.TryAddWithoutValidation("Authorization", "Bearer private-fixture"); message.Headers.TryAddWithoutValidation("Cookie", "fixture=private");
         await Assert.ThrowsAsync<InvalidDataException>(() => http.SendAsync(message)); Assert.AreEqual(1, count);
     }
@@ -54,7 +54,7 @@ public sealed class LauncherPreferencesTests
             if (requests == 1) { var r = new HttpResponseMessage(HttpStatusCode.Found); r.Headers.Location = new("https://release-assets.githubusercontent.com/controlled-fixture"); return Task.FromResult(r); }
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.PartialContent) { Content = new StringContent("fixture") });
         })));
-        using var message = new HttpRequestMessage(HttpMethod.Get, "https://github.com/Conduit-Club/SHOU-Launcher/releases/download/v2/a.zip"); message.Headers.Range = new(4, null);
+        using var message = new HttpRequestMessage(HttpMethod.Get, "https://github.com/Dr-jesper/WZBC-Launcher/releases/download/v2/a.zip"); message.Headers.Range = new(4, null);
         using var response = await http.SendAsync(message); Assert.AreEqual(HttpStatusCode.PartialContent, response.StatusCode); Assert.AreEqual(2, requests);
     }
     [TestMethod]

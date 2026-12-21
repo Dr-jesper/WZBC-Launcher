@@ -11,8 +11,16 @@
     as sharp as the source allows. The output is deterministic for a given
     source image.
 
+.PARAMETER MacIconPng
+    Optional path for a 1024 px PNG master used by the macOS bundle icon and the
+    Avalonia window icon. Follows the macOS icon grid: an 824 px rounded tile
+    centred on a transparent 1024 px canvas, same corner ratio and artwork scale.
+
 .EXAMPLE
     ./scripts/conduit/New-ClubIcon.ps1
+
+.EXAMPLE
+    ./scripts/conduit/New-ClubIcon.ps1 -MacIconPng src/SHOU.Launcher.Desktop/Assets/Conduit/app-icon.png
 #>
 [CmdletBinding()]
 param(
@@ -20,7 +28,8 @@ param(
     [string]$Output = (Join-Path $PSScriptRoot '../../Plain Craft Launcher 2/Images/Wzbc/club.ico'),
     [int[]]$Sizes = @(16, 24, 32, 48, 64, 128, 256),
     [double]$CornerRatio = 0.225,
-    [double]$ArtworkScale = 0.88
+    [double]$ArtworkScale = 0.88,
+    [string]$MacIconPng = ''
 )
 
 $ErrorActionPreference = 'Stop'
@@ -45,29 +54,40 @@ $tile = [Windows.Media.Color]::FromRgb($probe[2], $probe[1], $probe[0])
 $tileBrush = [Windows.Media.SolidColorBrush]::new($tile)
 $tileBrush.Freeze()
 
-$frames = foreach ($size in $Sizes) {
+function New-ClubTilePng([int]$Canvas, [double]$Tile) {
     $visual = [Windows.Media.DrawingVisual]::new()
     [Windows.Media.RenderOptions]::SetBitmapScalingMode($visual, [Windows.Media.BitmapScalingMode]::HighQuality)
     [Windows.Media.RenderOptions]::SetEdgeMode($visual, [Windows.Media.EdgeMode]::Unspecified)
     $dc = $visual.RenderOpen()
-    $radius = $size * $CornerRatio
-    $bounds = [Windows.Rect]::new(0, 0, $size, $size)
+    $radius = $Tile * $CornerRatio
+    $inset = ($Canvas - $Tile) / 2
+    $bounds = [Windows.Rect]::new($inset, $inset, $Tile, $Tile)
     $shape = [Windows.Media.RectangleGeometry]::new($bounds, $radius, $radius)
     $dc.PushClip($shape)
     $dc.DrawRoundedRectangle($tileBrush, $null, $bounds, $radius, $radius)
-    $art = $size * $ArtworkScale
-    $offset = ($size - $art) / 2
+    $art = $Tile * $ArtworkScale
+    $offset = ($Canvas - $art) / 2
     $dc.DrawImage($logo, [Windows.Rect]::new($offset, $offset, $art, $art))
     $dc.Pop()
     $dc.Close()
 
-    $bitmap = [Windows.Media.Imaging.RenderTargetBitmap]::new($size, $size, 96, 96, [Windows.Media.PixelFormats]::Pbgra32)
+    $bitmap = [Windows.Media.Imaging.RenderTargetBitmap]::new($Canvas, $Canvas, 96, 96, [Windows.Media.PixelFormats]::Pbgra32)
     $bitmap.Render($visual)
     $encoder = [Windows.Media.Imaging.PngBitmapEncoder]::new()
     $encoder.Frames.Add([Windows.Media.Imaging.BitmapFrame]::Create($bitmap))
     $stream = [IO.MemoryStream]::new()
     $encoder.Save($stream)
-    [pscustomobject]@{ Size = $size; Png = $stream.ToArray() }
+    return ,$stream.ToArray()
+}
+
+$frames = foreach ($size in $Sizes) {
+    [pscustomobject]@{ Size = $size; Png = (New-ClubTilePng $size $size) }
+}
+
+if ($MacIconPng) {
+    $macPath = [IO.Path]::GetFullPath($MacIconPng)
+    [IO.File]::WriteAllBytes($macPath, (New-ClubTilePng 1024 824))
+    Write-Host ("Wrote {0} (1024 px macOS icon master; sha256 {1})" -f $macPath, (Get-FileHash -LiteralPath $macPath -Algorithm SHA256).Hash.ToLowerInvariant())
 }
 
 # ICONDIR + ICONDIRENTRY[] followed by the PNG payloads (Vista+ format).

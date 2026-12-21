@@ -17,8 +17,8 @@ public sealed class ManualReleaseFallbackTests
             requests++; Assert.IsNull(request.Headers.Authorization); Assert.IsFalse(request.Headers.Contains("Cookie")); Assert.IsFalse(request.Headers.Contains("x-api-key"));
             Assert.AreEqual("https", request.RequestUri!.Scheme);
             if (request.RequestUri.Host == "api.github.com") return Task.FromResult(new HttpResponseMessage(HttpStatusCode.Forbidden));
-            Assert.AreEqual("https://github.com/Conduit-Club/SHOU-Launcher/releases.atom", request.RequestUri.AbsoluteUri);
-            var page = mode == "foreign" ? "https://example.invalid/capture" : "https://github.com/Conduit-Club/SHOU-Launcher/releases/tag/v2.0";
+            Assert.AreEqual("https://github.com/Dr-jesper/WZBC-Launcher/releases.atom", request.RequestUri.AbsoluteUri);
+            var page = mode == "foreign" ? "https://example.invalid/capture" : "https://github.com/Dr-jesper/WZBC-Launcher/releases/tag/v2.0";
             var xml = (mode == "dtd" ? "<!DOCTYPE feed [<!ENTITY entity SYSTEM 'file:///must-never-read'>]>" : "") + $"<feed xmlns='http://www.w3.org/2005/Atom'><entry><title>Release</title><link rel='alternate' href='{page}'/><updated>2026-11-07T00:00:00Z</updated><content type='html'>&lt;p&gt;Manual &amp;amp; safe&lt;/p&gt;</content></entry></feed>";
             return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent(xml) });
         }));

@@ -26,6 +26,8 @@ public sealed class CommunityShellTests
     public void SrvPortComesFromValidatedAnswerAndMalformedPointersAreRejected()
     {
         var packet = DnsPacket(); Assert.AreEqual(30000, MinecraftSrvResolver.ParsePort(packet, 0x1234, Question));
+        // The connection goes to the SRV target (here a pointer back to the question name), not the queried host.
+        Assert.AreEqual(new MinecraftSrvResolver.Endpoint(Question, 30000), MinecraftSrvResolver.ParseEndpoint(packet, 0x1234, Question));
         Assert.ThrowsExactly<InvalidDataException>(() => MinecraftSrvResolver.ParsePort(packet, 0x5678, Question));
         Assert.ThrowsExactly<InvalidDataException>(() => MinecraftSrvResolver.ParsePort(packet, 0x1234, "different.invalid"));
         packet[12] = 0xc0; packet[13] = 12;

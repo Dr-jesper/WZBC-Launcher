@@ -28,7 +28,7 @@ public sealed partial class LocalPackTests
             if (request.RequestUri!.Host == "api.modrinth.com") return new(HttpStatusCode.NotFound);
             if (request.RequestUri.AbsoluteUri == url) return new(HttpStatusCode.OK) { Content = new ByteArrayContent(asset.Bytes) };
             if (request.RequestUri.Host != "api.feed-the-beast.com") return null;
-            Assert.IsTrue(request.Headers.UserAgent.ToString().Contains("SHOU-Launcher", StringComparison.Ordinal));
+            Assert.IsTrue(request.Headers.UserAgent.ToString().Contains("WZBC-Launcher", StringComparison.Ordinal));
             var route = request.RequestUri.PathAndQuery;
             if (route.Contains("/search/", StringComparison.Ordinal)) return ScriptedHttpHandler.Json("{\"packs\":[130]}");
             if (route.EndsWith("/130", StringComparison.Ordinal)) return ScriptedHttpHandler.Json("{\"id\":130,\"private\":false,\"name\":\"FTB Fixture\",\"versions\":[{\"id\":2,\"private\":false,\"name\":\"1.0.0\"}]}");

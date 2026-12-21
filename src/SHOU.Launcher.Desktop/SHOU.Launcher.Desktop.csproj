@@ -5,7 +5,7 @@
     <RuntimeIdentifiers>osx-arm64;win-x64;win-arm64;linux-x64</RuntimeIdentifiers>
     <AvaloniaUseCompiledBindingsByDefault>false</AvaloniaUseCompiledBindingsByDefault>
     <PublishSingleFile Condition="'$(PublishSingleFile)' == ''">false</PublishSingleFile><PublishTrimmed>false</PublishTrimmed><PublishAot>false</PublishAot>
-    <ApplicationIcon>../../Plain Craft Launcher 2/Images/Conduit/club.ico</ApplicationIcon>
+    <ApplicationIcon>../../Plain Craft Launcher 2/Images/Wzbc/club.ico</ApplicationIcon>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="SHOU.Launcher.Desktop.Tests" />
@@ -19,6 +19,9 @@
     <PackageReference Include="BouncyCastle.Cryptography" Version="2.7.0" />
     <PackageReference Include="BitMiracle.LibTiff.NET" Version="2.4.660" />
     <AvaloniaResource Include="Assets/**" />
+    <!-- Same curated campus restoration carousel as the Windows home (Images/Wzbc, see docs/wzbc/ASSETS.json). -->
+    <AvaloniaResource Include="../../Plain Craft Launcher 2/Images/Wzbc/campus-*.jpg" Link="Assets/Wzbc/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../skills/shou-launcher/SKILL.md" LogicalName="SHOU.Launcher.Desktop.McpSkill.md" />
     <EmbeddedResource Include="Localization/Resources/zh-CN.json;Localization/Resources/zh-TW.json;Localization/Resources/en-US.json" />
     <Content Include="Assets/AchievementIcons/LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="licenses/mcgen.txt" Condition="'$(PublishSingleFile)' != 'true'" />
     <Content Include="Assets/AchievementIcons/README.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" TargetPath="licenses/achievement-icons.md" Condition="'$(PublishSingleFile)' != 'true'" />

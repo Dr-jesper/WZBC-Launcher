@@ -29,7 +29,9 @@ public sealed partial class AccountsPageViewModel : PageViewModel
     [
         new("offline", "离线角色"), new("microsoft", "微软正版"),
         new("mua", "MUA", new Uri("https://skin.mualliance.ltd/api/yggdrasil")),
-        new("littleskin", "LittleSkin", new Uri("https://littleskin.cn/api/yggdrasil"))
+        new("littleskin", "LittleSkin", new Uri("https://littleskin.cn/api/yggdrasil")),
+        // Club skin site; the Windows build accepts it for club entrances alongside MUA and LittleSkin.
+        new("wzbc", "WZBC 皮肤站", new Uri("https://skin.wzbcmc.cn/api/yggdrasil"))
     ];
     public LoginProviderChoice SelectedProvider
     {

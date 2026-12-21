@@ -1,5 +1,6 @@
 {
   "name": "WZBC-Launcher",
+  "codename": "zyf",
   "version": {
     "base": "1.2.0",
     "upstream": "2.12.1",

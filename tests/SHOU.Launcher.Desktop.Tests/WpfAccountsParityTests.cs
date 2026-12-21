@@ -41,7 +41,11 @@ public sealed class WpfAccountsParityTests
             Assert.Contains("（1）", root.Accounts.MuaChannelTitle); Assert.Contains("（1）", root.Accounts.OfflineChannelTitle);
             Assert.Equal("microsoft", root.Accounts.SelectedProvider.Id); Assert.Single(root.Accounts.ChannelAccounts);
             Assert.Equal("ms", root.Accounts.SelectedChannelAccount!.Id);
-            Assert.Equal(4, window.GetVisualDescendants().OfType<Button>().Count(b => b.Classes.Contains("accountChannel")));
+            Assert.Contains("（0）", root.Accounts.WzbcChannelTitle);
+            // Microsoft (verified) + WZBC skin site, LittleSkin, MUA and offline (third-party / offline).
+            Assert.Equal(5, window.GetVisualDescendants().OfType<Button>().Count(b => b.Classes.Contains("accountChannel")));
+            Assert.True(Find<TextBlock>(window, "VerifiedChannelHeading").IsEffectivelyVisible);
+            Assert.True(Find<TextBlock>(window, "ThirdPartyChannelHeading").IsEffectivelyVisible);
         }
         finally { window.Close(); }
     }
@@ -88,8 +92,8 @@ public sealed class WpfAccountsParityTests
             {
                 window.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light; Pump(window);
                 Assert.Equal((byte)0, Assert.IsAssignableFrom<ISolidColorBrush>(presenter.Background).Color.A);
-                Assert.Equal(Color.Parse(dark ? "#F0DDEB" : "#5C3A54"), Assert.IsAssignableFrom<ISolidColorBrush>(presenter.Foreground).Color);
-                Assert.Equal(Color.Parse(dark ? "#EF9CC8" : "#AC2F6C"), Assert.IsAssignableFrom<ISolidColorBrush>(presenter.BorderBrush).Color);
+                Assert.Equal(Color.Parse(dark ? "#F6F1F8" : "#30113F"), Assert.IsAssignableFrom<ISolidColorBrush>(presenter.Foreground).Color);
+                Assert.Equal(Color.Parse(dark ? "#D9B3ED" : "#5F1885"), Assert.IsAssignableFrom<ISolidColorBrush>(presenter.BorderBrush).Color);
                 Assert.Equal(new Avalonia.Thickness(2), presenter.BorderThickness);
             }
         }

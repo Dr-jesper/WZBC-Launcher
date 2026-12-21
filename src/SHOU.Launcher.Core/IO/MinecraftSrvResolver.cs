@@ -10,24 +10,25 @@ namespace SHOU.Launcher.Core.IO;
 /// <summary>Small bounded SRV lookup against configured system DNS; preserves the original forced-host name.</summary>
 public static class MinecraftSrvResolver
 {
+    /// <summary>Where to open the TCP connection. Callers still send the original host in the handshake.</summary>
     public sealed record Endpoint(string Host, int Port);
+    public static async Task<int> ResolvePortAsync(string host, CancellationToken ct)
+        => (await ResolveEndpointAsync(host, ct).ConfigureAwait(false)).Port;
+    /// <summary>
+    /// Resolve <c>_minecraft._tcp.host</c> to its SRV target and port (same as the Windows build and vanilla):
+    /// connect to the target, but keep <paramref name="host"/> for the handshake so forced-host proxies route correctly.
+    /// Falls back to <c>host:25565</c> when there is no usable SRV record.
+    /// </summary>
     public static async Task<Endpoint> ResolveEndpointAsync(string host, CancellationToken ct)
     {
-        // Keep the original hostname in the protocol handshake while connecting to
-        // the SRV target. The lightweight resolver currently exposes the port API
-        // for compatibility, so resolve the target through the system host lookup
-        // when SRV data is unavailable.
-        var port = await ResolvePortAsync(host, ct).ConfigureAwait(false);
-        return new(host.TrimEnd('.'), port);
-    }
-    public static async Task<int> ResolvePortAsync(string host, CancellationToken ct)
-    {
-        var queryName = "_minecraft._tcp." + host.TrimEnd('.');
+        var original = host.TrimEnd('.');
+        var fallback = new Endpoint(original, 25565);
+        var queryName = "_minecraft._tcp." + original;
         var id = (ushort)RandomNumberGenerator.GetInt32(65536);
         using var packet = new MemoryStream();
         var header = new byte[12]; BinaryPrimitives.WriteUInt16BigEndian(header, id); header[2] = 1; header[5] = 1; packet.Write(header);
         foreach (var part in queryName.Split('.'))
-        { var bytes = Encoding.ASCII.GetBytes(part); if (bytes.Length is 0 or > 63) return 25565; packet.WriteByte((byte)bytes.Length); packet.Write(bytes); }
+        { var bytes = Encoding.ASCII.GetBytes(part); if (bytes.Length is 0 or > 63) return fallback; packet.WriteByte((byte)bytes.Length); packet.Write(bytes); }
         packet.Write([0, 0, 33, 0, 1]);
         var resolvers = NetworkInterface.GetAllNetworkInterfaces().Where(n => n.OperationalStatus == OperationalStatus.Up)
             .SelectMany(n => n.GetIPProperties().DnsAddresses).Distinct().Take(3).ToArray();
@@ -40,15 +41,16 @@ public static class MinecraftSrvResolver
                 using var client = new UdpClient(resolver.AddressFamily); client.Connect(resolver, 53);
                 await client.SendAsync(packet.ToArray(), timeout.Token).ConfigureAwait(false);
                 var response = await client.ReceiveAsync(timeout.Token).ConfigureAwait(false);
-                if (ParsePort(response.Buffer, id, queryName) is { } port) return port;
-                return 25565; // A valid negative reply is authoritative for this query.
+                if (ParseEndpoint(response.Buffer, id, queryName) is { } endpoint) return endpoint;
+                return fallback; // A valid negative reply is authoritative for this query.
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
             catch (Exception ex) when (ex is SocketException or IOException or InvalidDataException or OperationCanceledException) { }
         }
-        return 25565;
+        return fallback;
     }
-    public static int? ParsePort(byte[] data, ushort id, string question)
+    public static int? ParsePort(byte[] data, ushort id, string question) => ParseEndpoint(data, id, question)?.Port;
+    public static Endpoint? ParseEndpoint(byte[] data, ushort id, string question)
     {
         int U16(int offset) => offset < 0 || offset + 2 > data.Length ? throw new InvalidDataException("Truncated DNS record.") : BinaryPrimitives.ReadUInt16BigEndian(data.AsSpan(offset, 2));
         string Name(ref int position)
@@ -73,7 +75,7 @@ public static class MinecraftSrvResolver
         var offset = 12;
         if (!Name(ref offset).Equals(question, StringComparison.OrdinalIgnoreCase) || U16(offset) != 33 || U16(offset + 2) != 1) throw new InvalidDataException("DNS question mismatch.");
         offset += 4; var answers = U16(6); if (answers > 128) throw new InvalidDataException("Too many DNS answers.");
-        var ports = new List<(int Priority, int Port)>();
+        var records = new List<(int Priority, Endpoint Target)>();
         for (var i = 0; i < answers; i++)
         {
             var name = Name(ref offset); var type = U16(offset); var recordClass = U16(offset + 2); var length = U16(offset + 8); offset += 10;
@@ -81,10 +83,10 @@ public static class MinecraftSrvResolver
             if (name.Equals(question, StringComparison.OrdinalIgnoreCase) && type == 33 && recordClass == 1 && length >= 7)
             {
                 var priority = U16(offset); var port = U16(offset + 4); var targetOffset = offset + 6; var target = Name(ref targetOffset);
-                if (target.Length > 0 && port > 0 && targetOffset <= offset + length) ports.Add((priority, port));
+                if (target.Length > 0 && port > 0 && targetOffset <= offset + length) records.Add((priority, new(target.TrimEnd('.'), port)));
             }
             offset += length;
         }
-        return ports.Count == 0 ? null : ports.OrderBy(p => p.Priority).First().Port;
+        return records.Count == 0 ? null : records.OrderBy(p => p.Priority).First().Target;
     }
 }

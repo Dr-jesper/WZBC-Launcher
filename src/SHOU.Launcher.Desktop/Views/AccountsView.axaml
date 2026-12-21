@@ -16,11 +16,15 @@
         <TextBlock Text="{loc:Loc t50a626534809dffa}" TextWrapping="Wrap" Classes="muted"/>
         <Button Name="RecoverCredentialAccessButton" Content="{loc:Loc t53a59354361e5939}" Command="{Binding RecoverCredentialAccessCommand}" HorizontalAlignment="Stretch"/>
       </StackPanel>
-      <Grid Name="AccountChannelGrid" ColumnDefinitions="*,*" RowDefinitions="34,40">
-        <Button Name="MicrosoftChannelButton" Classes="accountChannel" Classes.selected="{Binding IsMicrosoftChannel}" Content="{loc:Translate MicrosoftChannelTitle}" Command="{Binding SelectProviderCommand}" CommandParameter="microsoft" Margin="0,0,3,0" />
-        <Button Name="LittleSkinChannelButton" Grid.Column="1" Classes="accountChannel" Classes.selected="{Binding IsLittleSkinChannel}" Content="{loc:Translate LittleSkinChannelTitle}" Command="{Binding SelectProviderCommand}" CommandParameter="littleskin" Margin="3,0,0,0" />
-        <Button Name="MuaChannelButton" Grid.Row="1" Classes="accountChannel" Classes.selected="{Binding IsMuaChannel}" Content="{loc:Translate MuaChannelTitle}" Command="{Binding SelectProviderCommand}" CommandParameter="mua" Margin="0,6,3,0" />
-        <Button Name="OfflineChannelButton" Grid.Row="1" Grid.Column="1" Classes="accountChannel" Classes.selected="{Binding IsOfflineChannel}" Content="{loc:Translate OfflineChannelTitle}" Command="{Binding SelectProviderCommand}" CommandParameter="offline" Margin="3,6,0,0" ToolTip.Tip="{loc:Loc t2a8b2f268240eac9}" />
+      <Grid Name="AccountChannelGrid" ColumnDefinitions="*,*" RowDefinitions="Auto,34,Auto,34,40">
+        <!-- Two clearly separated paths: Microsoft-verified ownership vs third-party skin sites and local offline roles. -->
+        <TextBlock Name="VerifiedChannelHeading" Grid.ColumnSpan="2" Text="{loc:Loc td01600ce19257b9f}" Classes="accountHint" Margin="1,0,0,4" />
+        <Button Name="MicrosoftChannelButton" Grid.Row="1" Grid.ColumnSpan="2" Classes="accountChannel" Classes.selected="{Binding IsMicrosoftChannel}" Content="{loc:Translate MicrosoftChannelTitle}" Command="{Binding SelectProviderCommand}" CommandParameter="microsoft" />
+        <TextBlock Name="ThirdPartyChannelHeading" Grid.Row="2" Grid.ColumnSpan="2" Text="{loc:Loc t11ffda1f276e4b0b}" Classes="accountHint" Margin="1,10,0,4" />
+        <Button Name="WzbcChannelButton" Grid.Row="3" Classes="accountChannel" Classes.selected="{Binding IsWzbcChannel}" Content="{loc:Translate WzbcChannelTitle}" Command="{Binding SelectProviderCommand}" CommandParameter="wzbc" Margin="0,0,3,0" />
+        <Button Name="LittleSkinChannelButton" Grid.Row="3" Grid.Column="1" Classes="accountChannel" Classes.selected="{Binding IsLittleSkinChannel}" Content="{loc:Translate LittleSkinChannelTitle}" Command="{Binding SelectProviderCommand}" CommandParameter="littleskin" Margin="3,0,0,0" />
+        <Button Name="MuaChannelButton" Grid.Row="4" Classes="accountChannel" Classes.selected="{Binding IsMuaChannel}" Content="{loc:Translate MuaChannelTitle}" Command="{Binding SelectProviderCommand}" CommandParameter="mua" Margin="0,6,3,0" />
+        <Button Name="OfflineChannelButton" Grid.Row="4" Grid.Column="1" Classes="accountChannel" Classes.selected="{Binding IsOfflineChannel}" Content="{loc:Translate OfflineChannelTitle}" Command="{Binding SelectProviderCommand}" CommandParameter="offline" Margin="3,6,0,0" ToolTip.Tip="{loc:Loc t2a8b2f268240eac9}" />
       </Grid>
       <ComboBox Name="LoginProviderSelector" IsVisible="False" ItemsSource="{Binding Providers}" SelectedItem="{Binding SelectedProvider}" IsEnabled="{Binding CanEdit}" />
       <Grid ColumnDefinitions="*,40" Margin="0,6,0,0"><TextBlock Name="AccountChannelTitle" Text="{loc:Translate ChannelTitle}" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" /><Button Grid.Column="1" Content="{loc:Translate AllAccountsButtonLabel}" Command="{Binding ToggleAllAccountsCommand}" Padding="4,1" MinHeight="23" /></Grid>

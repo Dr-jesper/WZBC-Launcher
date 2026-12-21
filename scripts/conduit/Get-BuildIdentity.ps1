@@ -15,7 +15,9 @@ $releaseSource = Get-Content -LiteralPath (Join-Path $repo 'PCL.Core/Conduit/Clu
 $declaredVersion = [regex]::Match($releaseSource, 'CurrentVersion = "([^"]+)"').Groups[1].Value
 $codename = [regex]::Match($releaseSource, 'CurrentCodename = "([^"]+)"').Groups[1].Value
 if ($metadata.PSObject.Properties['codename'] -and $metadata.codename -cne $codename) { throw 'metadata codename and ClubRelease.CurrentCodename must match.' }
-if ($version -notmatch '^\d+\.\d+\.\d+$' -or $version -ne $declaredVersion) {
+# ClubRelease may carry a channel suffix (1.2.0-wzbc.4); metadata.json keeps the numeric base.
+$declaredBase = ($declaredVersion -split '-', 2)[0]
+if ($version -notmatch '^\d+\.\d+\.\d+$' -or $version -ne $declaredBase) {
     throw 'metadata.json and ClubRelease.CurrentVersion must contain the same numeric version.'
 }
 $commit = git -C $repo rev-parse HEAD
@@ -26,7 +28,7 @@ if ($ReleaseTag) {
     $validTag=if($Prerelease){
         $ReleaseTag -ceq "v$version" -or ($numeric.Build -eq 0 -and $ReleaseTag -ceq $shortTag) -or
             $ReleaseTag -cmatch ('^v'+[regex]::Escape($version)+'-[0-9A-Za-z]+(?:[.-][0-9A-Za-z]+)*$')
-    }else{$ReleaseTag -ceq "v$version"}
+    }else{$ReleaseTag -ceq "v$version" -or $ReleaseTag -ceq "v$declaredVersion"}
     if ($Configuration -ne 'Release' -or -not $validTag -or $BuildSuffix) {
         throw 'A release package requires Release configuration, a matching version tag and no build suffix; short/suffixed tags require explicit prerelease mode.'
     }

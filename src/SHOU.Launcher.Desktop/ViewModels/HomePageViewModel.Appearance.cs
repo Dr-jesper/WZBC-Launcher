@@ -33,6 +33,9 @@ public sealed partial class HomePageViewModel
             DestinationRect = fit == "tile" ? new RelativeRect(0, 0, bitmap.Size.Width, bitmap.Size.Height, RelativeUnit.Absolute) : RelativeRect.Fill
         };
     }
+    // Same order as the Windows ClubBackdrop: panorama, walkway, dorms, court, gym, waterfront.
+    internal static readonly string[] CampusCarousel = new[] { "campus-wide", "campus-walk", "campus-dorm", "campus-court", "campus-gym", "campus-water" }
+        .Select(name => "avares://SHOU.Launcher.Desktop/Assets/Wzbc/" + name + ".jpg").ToArray();
     private string[] backgroundFiles = [];
     private int backgroundIndex;
     private bool backgroundTimerReady;
@@ -62,7 +65,7 @@ public sealed partial class HomePageViewModel
     {
         if (!backgroundTimerReady) { backgroundTimerReady = true; backgroundTimer.Tick += (_, _) => { backgroundIndex++; LoadBackground(); }; }
         backgroundFiles = (presentation.BackgroundImages ?? []).Where(File.Exists).Take(32).ToArray();
-        if (backgroundFiles.Length == 0) backgroundFiles = ["avares://SHOU.Launcher.Desktop/Assets/Conduit/campus-lake.jpg", "avares://SHOU.Launcher.Desktop/Assets/Conduit/spawn-plaza.jpg", "avares://SHOU.Launcher.Desktop/Assets/Conduit/spawn-statues.jpg"];
+        if (backgroundFiles.Length == 0) backgroundFiles = CampusCarousel;
         backgroundIndex = 0; LoadBackground();
         backgroundTimer.IsEnabled = presentation.RotateHomeBackground && backgroundFiles.Length > 1;
     }
@@ -87,7 +90,7 @@ public sealed partial class HomePageViewModel
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException) { }
         if (next is null)
         {
-            try { using var input = AssetLoader.Open(new Uri("avares://SHOU.Launcher.Desktop/Assets/Conduit/campus-lake.jpg")); next = Bitmap.DecodeToWidth(input, 1600); }
+            try { using var input = AssetLoader.Open(new Uri(CampusCarousel[0])); next = Bitmap.DecodeToWidth(input, 1600); }
             catch (Exception ex) when (ex is IOException or InvalidOperationException or NotSupportedException) { }
         }
         previousBackground?.Dispose(); previousBackground = background; background = next;

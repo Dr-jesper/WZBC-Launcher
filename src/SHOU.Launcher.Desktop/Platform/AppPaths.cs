@@ -52,7 +52,7 @@ public sealed class AppPaths : IAppPaths
             CacheDirectory = Path.Combine(LocalDataDirectory, "cache");
             LogsDirectory = Path.Combine(DataDirectory, "logs");
             TempDirectory = Path.Combine(Absolute(temporaryDirectory ?? Path.GetTempPath()), "PCLCE");
-            CredentialScope = "com.conduitclub.shou-launcher";
+            CredentialScope = "cn.wzbcmc.launcher";
         }
         else if (context.OS == LauncherOS.MacOS)
         {

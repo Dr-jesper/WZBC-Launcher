@@ -36,8 +36,8 @@ static void erase_free(void *value, size_t length) {
 }
 
 static int service_allowed(const char *service) {
-    static const char base[] = "com.conduitclub.shou-launcher";
-    static const char isolated[] = "com.conduitclub.shou-launcher.isolated.";
+    static const char base[] = "cn.wzbcmc.launcher";
+    static const char isolated[] = "cn.wzbcmc.launcher.isolated.";
     if (!strcmp(service, base)) return 1;
     size_t prefix = sizeof(isolated) - 1;
     if (strlen(service) != prefix + 64 || strncmp(service, isolated, prefix)) return 0;

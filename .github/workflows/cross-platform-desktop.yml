@@ -34,11 +34,17 @@ jobs:
           - runner: macos-15
             rid: osx-arm64
             publish: true
+            product: WZBC-Launcher-macos-arm64
           - runner: windows-2025
             rid: win-x64
             publish: true
+            product: WZBC-Launcher-desktop-win-x64
     runs-on: ${{ matrix.runner }}
     timeout-minutes: 45
+    env:
+      # The secrets context is not allowed in step-level `if:`; expose a plain flag instead.
+      # Without a signing certificate the Mac leg builds an ad-hoc package and skips Keychain tests.
+      HAS_MACOS_SIGNING: ${{ secrets.MACOS_SIGNING_CERTIFICATE_BASE64 != '' }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -46,7 +52,8 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: '10.0.403'
+          # global.json accepts any 10.0 SDK >= 10.0.402; pin the band, not one patch.
+          dotnet-version: '10.0.4xx'
       - uses: actions/setup-java@v5
         with:
           distribution: temurin
@@ -80,16 +87,16 @@ jobs:
           TARGET_RID: ${{ matrix.rid }}
         run: ./scripts/dev/Invoke-Dev.ps1 -RunId headless -Action Test -EntryProject tests/SHOU.Launcher.Desktop.Tests/SHOU.Launcher.Desktop.Tests.csproj -RuntimeIdentifier $env:TARGET_RID -Configuration Release
       - name: Import fixed Mac candidate signing identity
-        if: matrix.rid == 'osx-arm64' && github.event_name != 'pull_request' && secrets.MACOS_SIGNING_CERTIFICATE_BASE64 != ''
+        if: matrix.rid == 'osx-arm64' && github.event_name != 'pull_request' && env.HAS_MACOS_SIGNING == 'true'
         env:
           MACOS_SIGNING_CERTIFICATE_BASE64: ${{ secrets.MACOS_SIGNING_CERTIFICATE_BASE64 }}
           MACOS_SIGNING_PASSWORD: ${{ secrets.MACOS_SIGNING_PASSWORD }}
         run: python3 scripts/macos/manage_signing.py install-ci --directory "$RUNNER_TEMP/shou-macos-signing"
       - name: Verify Mac signing continuity and Keychain access
-        if: matrix.rid == 'osx-arm64' && github.event_name != 'pull_request'
+        if: matrix.rid == 'osx-arm64' && github.event_name != 'pull_request' && env.HAS_MACOS_SIGNING == 'true'
         run: python3 scripts/macos/test_signing.py --directory "$SHOU_DEV_ROOT/reports/signing-continuity"
       - name: Verify stable Mac credential broker and caller isolation
-        if: matrix.rid == 'osx-arm64' && github.event_name != 'pull_request'
+        if: matrix.rid == 'osx-arm64' && github.event_name != 'pull_request' && env.HAS_MACOS_SIGNING == 'true'
         run: python3 scripts/macos/test_credential_broker.py --directory "$SHOU_DEV_ROOT/reports/credential-broker"
       - name: Publish same Desktop candidate
         if: matrix.publish
@@ -98,7 +105,7 @@ jobs:
           TARGET_RID: ${{ matrix.rid }}
           PCL_MS_CLIENT_ID: ${{ secrets.CLIENT_ID || '' }}
           PCL_CURSEFORGE_API_KEY: ${{ secrets.CURSEFORGE_API_KEY || '' }}
-          WZBC_MACOS_ALLOW_ADHOC: ${{ secrets.MACOS_SIGNING_CERTIFICATE_BASE64 == '' && '1' || '0' }}
+          WZBC_MACOS_ALLOW_ADHOC: ${{ env.HAS_MACOS_SIGNING != 'true' && '1' || '0' }}
           RELEASE_TAG: ${{ inputs.release_tag }}
           RELEASE_PRERELEASE: ${{ inputs.prerelease && 'true' || 'false' }}
         run: |
@@ -107,7 +114,7 @@ jobs:
           if($env:RELEASE_PRERELEASE -eq 'true'){$release.Prerelease=$true}
           ./scripts/dev/Invoke-Dev.ps1 -RunId candidate -Action Publish -RuntimeIdentifier $env:TARGET_RID -Configuration Release @release
       - name: Verify real Mac candidate upgrade and credential fault handling
-        if: matrix.rid == 'osx-arm64' && github.event_name != 'pull_request'
+        if: matrix.rid == 'osx-arm64' && github.event_name != 'pull_request' && env.HAS_MACOS_SIGNING == 'true'
         run: python3 scripts/macos/test_packaged_credentials.py --app "$SHOU_DEV_ROOT/dist/candidate/Desktop/Release/osx-arm64/default/WZBC-Launcher.app" --directory "$SHOU_DEV_ROOT/reports/packaged-credential-upgrade"
       - name: Preserve Windows ARM64 build
         if: matrix.rid == 'win-x64'
@@ -123,8 +130,17 @@ jobs:
           if($env:RELEASE_PRERELEASE -eq 'true'){$release.Prerelease=$true}
           ./scripts/dev/Invoke-Dev.ps1 -RunId candidate-arm64 -Action Publish -RuntimeIdentifier win-arm64 -Configuration Release @release
       - name: Remove ephemeral Mac signing identity
-        if: always() && matrix.rid == 'osx-arm64' && github.event_name != 'pull_request'
+        if: always() && matrix.rid == 'osx-arm64' && github.event_name != 'pull_request' && env.HAS_MACOS_SIGNING == 'true'
         run: python3 scripts/macos/manage_signing.py cleanup-ci --directory "$RUNNER_TEMP/shou-macos-signing"
+      - name: Upload installable package
+        if: matrix.publish
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ matrix.product }}
+          path: |
+            ${{ runner.temp }}/shou-desktop-dev/dist/candidate/**/WZBC-Launcher-*.zip
+            ${{ runner.temp }}/shou-desktop-dev/dist/candidate/**/WZBC-Launcher-*.zip.sha256
+          if-no-files-found: error
       - name: Upload candidate and evidence
         if: always()
         uses: actions/upload-artifact@v7

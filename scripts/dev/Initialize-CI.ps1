@@ -10,7 +10,9 @@ $pwsh=(Get-Command pwsh -ErrorAction Stop).Source
 $python=Get-Command python3 -ErrorAction SilentlyContinue
 if(-not $python){$python=Get-Command python -ErrorAction Stop}
 $version=(& $dotnet --version).Trim()
-if($LASTEXITCODE -ne 0 -or $version -ne '10.0.403'){throw 'CI SDK must match global.json (10.0.403).'}
+# global.json pins the 10.0 SDK line (>= 10.0.402, latestFeature). Hosted images may
+# already carry a newer 10.0 patch than setup-dotnet installed; accept it instead of failing.
+if($LASTEXITCODE -ne 0 -or $version -notmatch '^10\.0\.(\d+)$' -or [int]$Matches[1] -lt 402){throw "CI SDK must satisfy global.json (10.0.402 or newer 10.0 SDK); found $version."}
 if(-not $env:JAVA_HOME){throw 'CI requires the explicitly selected native Temurin 21 JDK.'}
 $javaTarget=[IO.Path]::GetFullPath($env:JAVA_HOME)
 $suffix=if($IsWindows){'.exe'}else{''}

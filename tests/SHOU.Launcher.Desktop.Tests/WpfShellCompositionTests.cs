@@ -27,16 +27,18 @@ public sealed class WpfShellCompositionTests
         window.Show(); Pump(window);
         try
         {
-            Near(134, Find<Border>(window, "ClubIntroductionCard").Bounds.Height);
-            Near(239, Find<Border>(window, "ClubServersCard").Bounds.Height);
+            // WZBC home: intro card carries the five club links (website, guide, updates, skin site, campus map);
+            // destination tiles show favicon, status dot/latency and MOTD like the Windows home.
+            Near(158, Find<Border>(window, "ClubIntroductionCard").Bounds.Height);
+            Near(271, Find<Border>(window, "ClubServersCard").Bounds.Height);
             var intro = Find<Border>(window, "ClubIntroductionCard").TranslatePoint(default, window)!.Value;
             var servers = Find<Border>(window, "ClubServersCard").TranslatePoint(default, window)!.Value;
-            Near(325, intro.X); Near(73, intro.Y); Near(222, servers.Y);
+            Near(325, intro.X); Near(73, intro.Y); Near(246, servers.Y);
             Assert.Equal(4, Find<ListBox>(window, "ServerSelector").ItemCount);
             fake.Publish(fake.Snapshot with { Servers = [new("none", "只启动游戏", "")] }); Pump(window);
-            Near(159, Find<Border>(window, "ClubServersCard").Bounds.Height);
+            Near(175, Find<Border>(window, "ClubServersCard").Bounds.Height);
             window.Width = 880; Pump(window);
-            Assert.True(Find<Border>(window, "ClubIntroductionCard").Bounds.Height >= 134);
+            Assert.True(Find<Border>(window, "ClubIntroductionCard").Bounds.Height >= 158);
             Assert.True(Find<TextBlock>(window, "BrandTitle").IsEffectivelyVisible);
         }
         finally { window.Close(); }

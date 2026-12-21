@@ -37,24 +37,33 @@ $brokerRoot=Join-Path $repo 'src/SHOU.Launcher.Desktop/Native/MacOS'
 $brokerManifest=Get-Content -Raw -LiteralPath (Join-Path $brokerRoot 'frozen-arm64-v1/manifest.json') | ConvertFrom-Json
 $brokerSource=Join-Path $brokerRoot 'credential_broker.c'
 $brokerPayload=Join-Path $brokerRoot 'frozen-arm64-v1/SHOU.CredentialBroker'
-if ((Get-FileHash $brokerSource -Algorithm SHA256).Hash.ToLowerInvariant() -ne $brokerManifest.source_sha256 -or
-    (Get-FileHash $brokerPayload -Algorithm SHA256).Hash.ToLowerInvariant() -ne $brokerManifest.payload_sha256) {
-    throw 'Frozen credential component differs from its reviewed source/asset manifest. Rebuild it explicitly; ordinary UI updates must preserve it.'
-}
 $broker=Join-Path $helpers 'SHOU.CredentialBroker'
-Copy-Item -LiteralPath $brokerPayload -Destination $broker
-& /bin/chmod +x $broker
-if ($LASTEXITCODE -ne 0) { throw 'Cannot set credential component executable permission.' }
-if ($signing.identity -ne '-' -and $brokerManifest.signing_identity -ne $signing.identity) {
-    throw 'Fixed credential component signer differs from the launcher signer. Rebuild/sign the component explicitly for an intentional signing-identity migration.'
+$brokerIncluded=$signing.identity -ne '-'
+if ($brokerIncluded) {
+    # A fixed-identity package must ship a broker rebuilt for this app identifier
+    # and signed by the same certificate; otherwise Keychain isolation is broken.
+    if ($brokerManifest.identifier -ne 'cn.wzbcmc.launcher.credentials.v1' -or
+        (Get-FileHash $brokerSource -Algorithm SHA256).Hash.ToLowerInvariant() -ne $brokerManifest.source_sha256 -or
+        (Get-FileHash $brokerPayload -Algorithm SHA256).Hash.ToLowerInvariant() -ne $brokerManifest.payload_sha256) {
+        throw 'Frozen credential component does not match the WZBC source/identifier. Rebuild it with scripts/macos/build_credential_broker.py before a signed package.'
+    }
+    if ($brokerManifest.signing_identity -ne $signing.identity) {
+        throw 'Fixed credential component signer differs from the launcher signer. Rebuild/sign the component explicitly for an intentional signing-identity migration.'
+    }
+    Copy-Item -LiteralPath $brokerPayload -Destination $broker
+    & /bin/chmod +x $broker
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot set credential component executable permission.' }
+    # Preserve the entire reviewed signed executable. Re-signing or recompiling it
+    # with a different host SDK can change the cdhash and prompt again after updates.
+    & /usr/bin/codesign --verify --strict $broker
+    if ($LASTEXITCODE -ne 0) { throw 'Credential component signature verification failed.' }
 }
-# Preserve the entire reviewed signed executable. Re-signing or recompiling it
-# with a different host SDK can change the cdhash and prompt again after updates.
-& /usr/bin/codesign --verify --strict $broker
-if ($LASTEXITCODE -ne 0) { throw 'Credential component signature verification failed.' }
-Copy-Item -LiteralPath (Join-Path $repo 'Plain Craft Launcher 2/Images/Conduit/club-logo.png') -Destination $res
+# Ad-hoc packages have no certificate, so MacCredentialBrokerClient never starts the
+# broker and keeps the local credential store; shipping the helper would be dead weight.
+# Same rounded #5F1885 tile as the Windows club.ico (scripts/conduit/New-ClubIcon.ps1 -MacIconPng).
+Copy-Item -LiteralPath (Join-Path $repo 'src/SHOU.Launcher.Desktop/Assets/Conduit/app-icon.png') -Destination (Join-Path $res 'club-logo.png')
 Copy-Item -LiteralPath (Join-Path $repo 'LICENSE'),(Join-Path $repo 'Plain Craft Launcher 2/LICENCE') -Destination $res
-$iconset=Join-Path $env:TMPDIR ('shou-'+[guid]::NewGuid().ToString('N')+'.iconset')
+$iconset=Join-Path $env:TMPDIR ('wzbc-'+[guid]::NewGuid().ToString('N')+'.iconset')
 $null=New-Item -ItemType Directory -Path $iconset
 foreach ($size in @(16,32,128,256,512)) {
     foreach ($scale in @(1,2)) {
@@ -63,7 +72,7 @@ foreach ($size in @(16,32,128,256,512)) {
         if ($LASTEXITCODE -ne 0) { throw 'Cannot generate bundle icon.' }
     }
 }
-& /usr/bin/iconutil -c icns $iconset -o (Join-Path $res 'SHOU.icns')
+& /usr/bin/iconutil -c icns $iconset -o (Join-Path $res 'WZBC.icns')
 if ($LASTEXITCODE -ne 0) { throw 'Cannot encode bundle icon.' }
 @"
 <?xml version="1.0" encoding="UTF-8"?>
@@ -74,7 +83,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Cannot encode bundle icon.' }
 <key>CFBundleName</key><string>WZBC-Launcher</string>
 <key>CFBundleDisplayName</key><string>潮涌核心社启动器</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleIconFile</key><string>SHOU.icns</string>
+<key>CFBundleIconFile</key><string>WZBC.icns</string>
 <key>CFBundleVersion</key><string>$Version</string>
 <key>CFBundleShortVersionString</key><string>$Version</string>
 <key>NSHighResolutionCapable</key><true/>
@@ -89,9 +98,13 @@ if (Test-Path -LiteralPath $buildInfoPath) {
     $buildInfo.signing=$signing.mode
     $buildInfo.signing_identity=$signing.identity
     $buildInfo.packaging_script_sha256=(Get-FileHash -LiteralPath $PSCommandPath -Algorithm SHA256).Hash.ToLowerInvariant()
-    $buildInfo.credential_broker=@{protocol=1;identifier=$brokerManifest.identifier;frozen_source_sha256=$brokerManifest.source_sha256;frozen_payload_sha256=$brokerManifest.payload_sha256}
-    $buildInfo.credential_broker.signing_identity=$brokerManifest.signing_identity
-    $buildInfo.credential_broker.cdhash=$brokerManifest.cdhash
+    if ($brokerIncluded) {
+        $buildInfo.credential_broker=@{protocol=1;identifier=$brokerManifest.identifier;frozen_source_sha256=$brokerManifest.source_sha256;frozen_payload_sha256=$brokerManifest.payload_sha256}
+        $buildInfo.credential_broker.signing_identity=$brokerManifest.signing_identity
+        $buildInfo.credential_broker.cdhash=$brokerManifest.cdhash
+    } else {
+        $buildInfo.credential_broker=@{protocol=1;included=$false;reason='ad-hoc package uses the local credential store'}
+    }
     $buildInfo | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $buildInfoPath -Encoding utf8
     $buildInfo | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath (Join-Path $output 'BUILD-INFO.json') -Encoding utf8
 }
@@ -131,10 +144,15 @@ if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect bundle designated requirement.'
 if ($signing.identity -ne '-' -and ($requirementText -match 'designated => cdhash' -or $requirementText -notmatch $signing.identity)) { throw 'Bundle does not retain the fixed certificate requirement.' }
 @{mode=$signing.mode;identity=$signing.identity;notarized=$false;designated_requirement=$requirementText} |
     ConvertTo-Json -Depth 3 | Set-Content -LiteralPath (Join-Path $output 'SIGNING-INFO.json')
-$brokerSignature=(& /usr/bin/codesign -d -r- --verbose=4 $broker 2>&1) -join "`n"
-if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect credential component identity.' }
-@{protocol=1;identity=$brokerManifest.signing_identity;launcher_identity=$signing.identity;frozen_source_sha256=$brokerManifest.source_sha256;frozen_payload_sha256=$brokerManifest.payload_sha256;signature=$brokerSignature} |
-    ConvertTo-Json -Depth 3 | Set-Content -LiteralPath (Join-Path $output 'CREDENTIAL-BROKER-INFO.json')
+if ($brokerIncluded) {
+    $brokerSignature=(& /usr/bin/codesign -d -r- --verbose=4 $broker 2>&1) -join "`n"
+    if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect credential component identity.' }
+    @{protocol=1;included=$true;identity=$brokerManifest.signing_identity;launcher_identity=$signing.identity;frozen_source_sha256=$brokerManifest.source_sha256;frozen_payload_sha256=$brokerManifest.payload_sha256;signature=$brokerSignature} |
+        ConvertTo-Json -Depth 3 | Set-Content -LiteralPath (Join-Path $output 'CREDENTIAL-BROKER-INFO.json')
+} else {
+    @{protocol=1;included=$false;identity='-';launcher_identity=$signing.identity;reason='ad-hoc package uses the local credential store'} |
+        ConvertTo-Json -Depth 3 | Set-Content -LiteralPath (Join-Path $output 'CREDENTIAL-BROKER-INFO.json')
+}
 $nativeReport | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $output 'native-dependencies.json')
 & /usr/bin/ditto -c -k --sequesterRsrc --keepParent $app (Join-Path $output ($ArchiveStem+'.zip'))
 if ($LASTEXITCODE -ne 0) { throw 'Bundle archive failed.' }

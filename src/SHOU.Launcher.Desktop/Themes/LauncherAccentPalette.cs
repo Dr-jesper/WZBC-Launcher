@@ -20,7 +20,9 @@ internal sealed record LauncherAccentPalette(string Background, string Surface, 
         ("death", true) => new("#151D31", "#212D47", "#19233A", "#DFE7FF", "#9FAFD2", "#A0BEFF", "#263C6F", "#3B4D75", "#2B4170", "#A0BEFF"),
         ("jade", false) => new("#F0FAF5", "#FAFFFC", "#F1F9F6", "#2F5148", "#6B8B80", "#226D60", "#367968", "#D7E7DF", "#E1F1E9", "#226D60"),
         ("jade", true) => new("#1C2C26", "#273B32", "#22332C", "#DCEFE5", "#ABC7B9", "#8BD7C5", "#28594F", "#3C5749", "#2C4B3B", "#8BD7C5"),
-        (_, false) => new("#FFF5FB", "#FCF6FB", "#FFF9FC", "#5C3A54", "#927B8B", "#AC2F6C", "#B14F91", "#EADDE6", "#EDF8FE", "#26799F"),
-        _ => new("#261F2A", "#302634", "#2B222F", "#F0DDEB", "#BEA8B9", "#EF9CC8", "#74365F", "#49384A", "#233B49", "#8FD2F1")
+        // Default = WZBC brand purple #5F1885, mirrored from the Windows WzbcPalette.
+        // Dark mode keeps #5F1885 for the title bar and lifts text accents to #D9B3ED for contrast.
+        (_, false) => new("#F7F5F0", "#FCFAFD", "#F1E9F5", "#30113F", "#6F6476", "#5F1885", "#5F1885", "#E3D7E9", "#EDE1F3", "#5F1885"),
+        _ => new("#1F1624", "#291D30", "#241A2A", "#F6F1F8", "#C8B8D1", "#D9B3ED", "#5F1885", "#3D2D46", "#3B2047", "#D9B3ED")
     };
 }

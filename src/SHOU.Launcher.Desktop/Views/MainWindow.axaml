@@ -1,7 +1,8 @@
 <Window xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:loc="using:SHOU.Launcher.Desktop.Localization"
         xmlns:vm="using:SHOU.Launcher.Desktop.ViewModels" xmlns:views="using:SHOU.Launcher.Desktop.Views"
         x:Class="SHOU.Launcher.Desktop.Views.MainWindow" Title="{Binding WindowTitle}"
-        Width="976" Height="636" MinWidth="880" MinHeight="560" WindowDecorations="None" Opacity="{Binding Home.WindowOpacity}" WindowStartupLocation="CenterScreen">
+        Width="976" Height="636" MinWidth="880" MinHeight="560" WindowDecorations="None" Opacity="{Binding Home.WindowOpacity}" WindowStartupLocation="CenterScreen"
+        Icon="avares://SHOU.Launcher.Desktop/Assets/Conduit/app-icon.png">
   <Window.DataTemplates>
     <DataTemplate DataType="{x:Type vm:HomePageViewModel}"><views:HomeView /></DataTemplate>
     <DataTemplate DataType="{x:Type vm:InstancesPageViewModel}"><views:InstancesView /></DataTemplate>

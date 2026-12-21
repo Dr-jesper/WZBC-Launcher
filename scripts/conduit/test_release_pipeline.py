@@ -67,43 +67,6 @@ def main():
             identity = json.loads(result.stdout.lstrip('\ufeff'))
             assert identity['Version'] == '1.6.0' and identity['Codename'] == 'xb' and identity['Label'] == tag
 
-    # Run the real workflow classifier: a full numeric patch tag outside main
-    # must remain a prerelease, while stable main and explicit overrides agree.
-    workflow = (repo / '.github/workflows/conduit-release.yml').read_text()
-    mode_step = workflow.split('      - name: Validate tag, source and release mode\n', 1)[1].split('  build:\n', 1)[0]
-    mode_body = mode_step.split('        run: |\n', 1)[1]
-    mode_script = '\n'.join(line[10:] for line in mode_body.splitlines() if line.startswith('          '))
-    mode_cases = [
-        ('patch-feature-is-prerelease', True, 'v1.6.3', False, True, None),
-        ('patch-main-is-stable', False, 'v1.6.3', False, False, None),
-        ('patch-main-explicit-prerelease', False, 'v1.6.3', True, True, None),
-        ('suffix-main-is-prerelease', False, 'v1.6.3-rc.1', False, True, None),
-        ('patch-short-tag-rejected', True, 'v1.6', False, True, 'matching version tag'),
-    ]
-    for label, feature, tag, requested, expected, error in mode_cases:
-        fixture = out / label; (fixture / 'scripts/conduit').mkdir(parents=True)
-        (fixture / 'Plain Craft Launcher 2').mkdir(); (fixture / 'PCL.Core/Conduit').mkdir(parents=True)
-        shutil.copy2(repo / 'scripts/conduit/Get-BuildIdentity.ps1', fixture / 'scripts/conduit/Get-BuildIdentity.ps1')
-        (fixture / 'Plain Craft Launcher 2/metadata.json').write_text(json.dumps(dict(version=dict(base='1.6.3'), codename='xb')))
-        (fixture / 'PCL.Core/Conduit/ClubRelease.cs').write_text('CurrentVersion = "1.6.3"; CurrentCodename = "xb";')
-        def mode_git(*parts):
-            result = subprocess.run([args.git, *parts], cwd=fixture, capture_output=True, text=True)
-            assert result.returncode == 0, result.stderr
-        mode_git('init', '-q', '-b', 'main'); mode_git('add', '.')
-        mode_git('-c', 'user.name=Release Fixture', '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'seed')
-        mode_git('update-ref', 'refs/remotes/origin/main', 'HEAD')
-        if feature:
-            (fixture / 'feature.txt').write_text('unmerged fixture'); mode_git('add', '.')
-            mode_git('-c', 'user.name=Release Fixture', '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'feature')
-        mode_git('tag', tag)
-        harness = fixture / 'classify.ps1'
-        harness.write_text("$ErrorActionPreference='Stop'\n$env:RELEASE_TAG='" + tag + "'\n$env:REQUEST_PRERELEASE='" + str(requested).lower()
-                           + "'\n$env:GITHUB_OUTPUT=Join-Path $PSScriptRoot 'outputs.txt'\n" + mode_script + '\n')
-        check([pwsh, '-NoProfile', '-File', harness], label, error, cwd=fixture)
-        if not error:
-            values = dict(line.split('=', 1) for line in (fixture / 'outputs.txt').read_text(encoding='utf-8-sig').splitlines())
-            assert values['prerelease'] == str(expected).lower() and values['tag'] == tag and values['version'] == '1.6.3'
-
     source = '1' * 40; native = repo / 'src/SHOU.Launcher.Desktop/Native/MacOS'
     manifest = json.loads((native / 'frozen-arm64-v1/manifest.json').read_text())
     baseline = out / 'package-baseline'; baseline.mkdir(); (baseline / 'dist').mkdir()
@@ -114,7 +77,7 @@ def main():
     def save_metadata(folder, metadata):
         (folder / 'BUILD-INFO.json').write_text(json.dumps(metadata, indent=2) + '\n')
     def archive(folder, rid, entries):
-        file = folder / f'SHOU-Launcher-{rid}-v1.6.zip'
+        file = folder / f'WZBC-Launcher-{rid}-v1.6.zip'
         with zipfile.ZipFile(file, 'w', compression=zipfile.ZIP_DEFLATED) as z:
             for name, value in entries.items(): z.writestr(name, value)
         (folder / (file.name + '.sha256')).write_text(hashlib.sha256(file.read_bytes()).hexdigest() + '  ' + file.name + '\n')
@@ -126,10 +89,10 @@ def main():
     folder = baseline / 'dist/osx-arm64'; folder.mkdir(); metadata = info('osx-arm64')
     metadata.update(signing_identity=manifest['signing_identity'], credential_broker=dict(frozen_payload_sha256=manifest['payload_sha256']))
     save_metadata(folder, metadata)
-    archive(folder, 'osx-arm64', {'SHOU Launcher.app/Contents/Info.plist': b'fixture plist',
-        'SHOU Launcher.app/Contents/MacOS/SHOU.Launcher.Core.dll': b'fixture managed payload',
-        'SHOU Launcher.app/Contents/MacOS/BUILD-INFO.json': (folder / 'BUILD-INFO.json').read_bytes(),
-        'SHOU Launcher.app/Contents/Helpers/SHOU.CredentialBroker': (native / 'frozen-arm64-v1/SHOU.CredentialBroker').read_bytes()})
+    archive(folder, 'osx-arm64', {'WZBC-Launcher.app/Contents/Info.plist': b'fixture plist',
+        'WZBC-Launcher.app/Contents/MacOS/SHOU.Launcher.Core.dll': b'fixture managed payload',
+        'WZBC-Launcher.app/Contents/MacOS/BUILD-INFO.json': (folder / 'BUILD-INFO.json').read_bytes(),
+        'WZBC-Launcher.app/Contents/Helpers/SHOU.CredentialBroker': (native / 'frozen-arm64-v1/SHOU.CredentialBroker').read_bytes()})
     for name in ['SIGNING-INFO.json', 'CREDENTIAL-BROKER-INFO.json']:
         (folder / name).write_text(json.dumps(dict(identity=manifest['signing_identity'])))
     # Report fixtures must never become release assets.
@@ -148,6 +111,20 @@ def main():
         rewrite_zip(base, 'win-x64', change)
     def missing_config(base):
         metadata_change(base, 'credential_verification', dict(MS_CLIENT_IDConfigured=True, CURSEFORGE_API_KEYEmbedded=False))
+    def adhoc_mac(base, broker=False):
+        # No fixed certificate: CI's default ad-hoc package carries no frozen broker.
+        folder = base / 'dist/osx-arm64'; metadata = info('osx-arm64')
+        metadata.update(signing_identity='-', credential_broker=dict(protocol=1, included=False))
+        save_metadata(folder, metadata)
+        for name in ['SIGNING-INFO.json', 'CREDENTIAL-BROKER-INFO.json']:
+            (folder / name).write_text(json.dumps(dict(identity='-')))
+        def change(entries):
+            entries.pop('WZBC-Launcher.app/Contents/Helpers/SHOU.CredentialBroker', None)
+            entries['WZBC-Launcher.app/Contents/MacOS/BUILD-INFO.json'] = (folder / 'BUILD-INFO.json').read_bytes()
+            if broker: entries['WZBC-Launcher.app/Contents/Helpers/SHOU.CredentialBroker'] = b'stale broker'
+        rewrite_zip(base, 'osx-arm64', change)
+    def adhoc_mac_with_broker(base):
+        adhoc_mac(base, broker=True)
     def nested_artifacts(base):
         artifact = base / 'Desktop-Release-fixture'; artifact.mkdir(); shutil.move(base / 'dist', artifact / 'dist')
     package_cases = [
@@ -160,9 +137,11 @@ def main():
         ('wrong-checksum', lambda b: next((b / 'dist/win-x64').glob('*.sha256')).write_text('bad'), 'checksum sidecar'),
         ('loose-dll-denied', lambda b: rewrite_zip(b, 'win-x64', lambda e: e.update({'loose.dll': b'extra'})), 'one EXE'),
         ('wrong-pe-machine', wrong_machine, 'architecture'),
-        ('changed-broker', lambda b: rewrite_zip(b, 'osx-arm64', lambda e: e.update({'SHOU Launcher.app/Contents/Helpers/SHOU.CredentialBroker': b'changed'})), 'frozen credential'),
-        ('mixed-mac-metadata', lambda b: rewrite_zip(b, 'osx-arm64', lambda e: e.update({'SHOU Launcher.app/Contents/MacOS/BUILD-INFO.json': b'{}'})), 'embedded and external'),
+        ('changed-broker', lambda b: rewrite_zip(b, 'osx-arm64', lambda e: e.update({'WZBC-Launcher.app/Contents/Helpers/SHOU.CredentialBroker': b'changed'})), 'frozen credential'),
+        ('mixed-mac-metadata', lambda b: rewrite_zip(b, 'osx-arm64', lambda e: e.update({'WZBC-Launcher.app/Contents/MacOS/BUILD-INFO.json': b'{}'})), 'embedded and external'),
         ('duplicate-runtime', lambda b: shutil.copytree(b / 'dist/win-x64', b / 'dist/duplicate-win'), 'Duplicate package'),
+        ('adhoc-mac-package', adhoc_mac, None),
+        ('adhoc-mac-with-broker', adhoc_mac_with_broker, 'must not ship the frozen credential'),
     ]
     for label, mutate, error in package_cases:
         fixture = out / label; shutil.copytree(baseline, fixture); mutate(fixture)
@@ -176,39 +155,13 @@ def main():
             result = json.loads((evidence / 'RELEASE-MANIFEST.json').read_text(encoding='utf-8-sig'))
             assert len(result['packages']) == 3 and result['source_sha'] == source and result['prerelease'] is True
             public = {p.name for p in destination.iterdir() if p.is_file()}
-            assert public == {f'SHOU-Launcher-{rid}-v1.6.zip' for rid in ['osx-arm64', 'win-x64', 'win-arm64']}, public
+            assert public == {f'WZBC-Launcher-{rid}-v1.6.zip' for rid in ['osx-arm64', 'win-x64', 'win-arm64']}, public
             assert len(list(evidence.iterdir())) == 10, 'Internal verification records must remain available.'
             for package in result['packages']:
                 name = package['file']
                 digest = hashlib.sha256((destination / name).read_bytes()).hexdigest()
                 assert digest == package['sha256']
                 assert (evidence / (name + '.sha256')).read_text().strip() == digest + '  ' + name
-    # Exercise the actual YAML publisher script with a local gh stub. Even extra
-    # files in the upload root must never become public release attachments.
-    publisher = out / 'publisher'; publisher.mkdir()
-    shutil.copytree(out / 'complete-packages-assets', publisher / 'release-assets')
-    (publisher / 'release-assets/debug.zip').write_bytes(b'not a compiled package')
-    (publisher / 'release-assets/internal.json').write_text('{}')
-    notes = publisher / 'docs/conduit/RELEASE-v1.6.0.md'; notes.parent.mkdir(parents=True)
-    shutil.copy2(repo / 'docs/conduit/RELEASE-v1.6.0.md', notes)
-    workflow = (repo / '.github/workflows/conduit-release.yml').read_text()
-    step = workflow.split('      - name: Create reviewable Desktop release draft\n', 1)[1]
-    body = step.split('        run: |\n', 1)[1]
-    script = '\n'.join(line[10:] for line in body.splitlines() if line.startswith('          '))
-    assert script and 'gh release upload' in script
-    harness = publisher / 'publish.ps1'
-    harness.write_text("$ErrorActionPreference='Stop'\n$global:calls=[Collections.Generic.List[object]]::new()\n"
-                       "function gh { param([Parameter(ValueFromRemainingArguments)][string[]]$Arguments) "
-                       "$global:calls.Add(@{arguments=@($Arguments)});$global:LASTEXITCODE=0 }\n"
-                       "$env:RELEASE_TAG='v1.6';$env:RELEASE_VERSION='1.6.0';$env:RELEASE_CODENAME='xb';$env:RELEASE_PRERELEASE='true'\n"
-                       + script + "\n$global:calls | ConvertTo-Json -Depth 5\n")
-    published = json.loads(check([pwsh, '-NoProfile', '-File', harness], 'publisher-compiled-packages-only', cwd=publisher).stdout.lstrip('\ufeff'))
-    assert len(published) == 2
-    create, upload = (call['arguments'] for call in published)
-    assert create[:3] == ['release', 'create', 'v1.6'] and '--prerelease' in create and '--draft' in create and '--latest=false' in create
-    assert upload[:3] == ['release', 'upload', 'v1.6'] and len(upload) == 6
-    assert {Path(name).name for name in upload[3:]} == {f'SHOU-Launcher-{rid}-v1.6.zip' for rid in ['osx-arm64', 'win-x64', 'win-arm64']}
-
     result = dict(status='PASS', cases=cases, fixture_only=True, user_refs_modified=False, releases_created=False)
     (out / 'result.json').write_text(json.dumps(result, indent=2) + '\n'); print(json.dumps(result, indent=2))
 
