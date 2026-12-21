@@ -31,7 +31,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-15
+          - runner: macos-latest
             rid: osx-arm64
             publish: true
             product: WZBC-Launcher-macos-arm64
