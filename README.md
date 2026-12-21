@@ -110,7 +110,9 @@ dotnet test PCL.Launcher.Test/PCL.Launcher.Test.csproj -c Beta -p:Platform=x64
 
 凭据格式见 [.env.example](.env.example)，只读取 `PCL_MS_CLIENT_ID`（Microsoft 公开应用 ID）和 `PCL_CURSEFORGE_API_KEY`，进程环境变量优先。构建脚本不会执行凭据文件，也不会把它打进发行包；构建结束会检查配置项是否已嵌入 EXE，日志只输出 True/False，不打印具体值。不填也能编译，只是对应在线功能保持关闭。详见 [构建文档](docs/wzbc/BUILD.md)。
 
-仓库同时包含跨平台桌面端源码（Windows / macOS，macOS 正式包通过 GitHub Actions 构建）。`n`n## 相关文档
+仓库同时包含跨平台桌面端源码（Windows / macOS，macOS 正式包通过 GitHub Actions 构建）。
+
+## 相关文档
 
 - [隐私说明](PRIVACY.md) · [使用条款](TERMS.md) · [安全报告](SECURITY.md) · [许可范围](LICENSING.md)
 - [账号准入策略](docs/wzbc/ACCOUNT-ADMISSION.md) · [构建文档](docs/wzbc/BUILD.md) · [当前限制](docs/wzbc/PENDING.md) · [定制说明](docs/wzbc/CUSTOMIZATION.md)

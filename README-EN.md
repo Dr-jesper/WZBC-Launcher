@@ -97,7 +97,9 @@ Check the [joining guide](https://wzbcmc.cn/servers.html) for current server ver
 
 ## Building from source
 
-Requires Windows x64 and the .NET 10 SDK. Non-ASCII source paths are fine.`n`nThe repository also contains the cross-platform desktop source for Windows and macOS. Official macOS packages are built through GitHub Actions.
+Requires Windows x64 and the .NET 10 SDK. Non-ASCII source paths are fine.
+
+The repository also contains the cross-platform desktop source for Windows and macOS. Official macOS packages are built through GitHub Actions.
 
 ```powershell
 # Run tests
