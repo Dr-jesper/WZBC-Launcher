@@ -194,15 +194,19 @@ public sealed class JavaBootstrapProcessTests
         await using var unrelated = await runner.StartAsync(fixture.Raw("sleep"));
         using var cancellation = new CancellationTokenSource();
         var capture = new Capture(cancel ? cancellation : null);
-        // The child prints its PID only after JVM start-up; a 1 s transfer limit could expire first on slow
-        // hosts (Intel macOS CI), killing it before the PID was reported. Keep the limit above start-up time.
-        using var input = SensitiveProcessInput.CopyFrom(new byte[1024 * 1024], TimeSpan.FromSeconds(cancel ? 15 : 5));
+        // Take the child PID from the runner's start callback, not from the child's own "PID:" line:
+        // that line needs a started JVM, and a slow host (Intel macOS CI) can hit the transfer
+        // timeout and kill the child first, leaving nothing to wait for.
+        var started = new TaskCompletionSource<int>(TaskCreationOptions.RunContinuationsAsynchronously);
+        var spec = fixture.Raw("neverread") with { OnStarted = id => started.TrySetResult(id) };
+        using var input = SensitiveProcessInput.CopyFrom(new byte[1024 * 1024], TimeSpan.FromSeconds(cancel ? 15 : 1));
         var owned = OwnedBytes(input);
         var timer = Stopwatch.StartNew();
-        if (cancel) await Assert.ThrowsAsync<OperationCanceledException>(async () => await runner.StartAsync(fixture.Raw("neverread") with { SensitiveInput = input }, capture, cancellation.Token));
-        else await Assert.ThrowsAsync<TimeoutException>(async () => await runner.StartAsync(fixture.Raw("neverread") with { SensitiveInput = input }, capture));
-        Assert.IsLessThan(TimeSpan.FromSeconds(cancel ? 10 : 15), timer.Elapsed);
-        var pid = await capture.Pid.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        if (cancel) await Assert.ThrowsAsync<OperationCanceledException>(async () => await runner.StartAsync(spec with { SensitiveInput = input }, capture, cancellation.Token));
+        else await Assert.ThrowsAsync<TimeoutException>(async () => await runner.StartAsync(spec with { SensitiveInput = input }, capture));
+        Assert.IsLessThan(TimeSpan.FromSeconds(10), timer.Elapsed);
+        Assert.IsTrue(started.Task.IsCompletedSuccessfully, "The runner must report the owned child before transferring input.");
+        var pid = started.Task.Result;
         try { using var exited = Process.GetProcessById(pid); Assert.IsTrue(exited.HasExited); }
         catch (ArgumentException) { /* The confirmed fixture child no longer exists. */ }
         Assert.IsFalse(unrelated.Completion.IsCompleted);
