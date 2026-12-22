@@ -194,12 +194,14 @@ public sealed class JavaBootstrapProcessTests
         await using var unrelated = await runner.StartAsync(fixture.Raw("sleep"));
         using var cancellation = new CancellationTokenSource();
         var capture = new Capture(cancel ? cancellation : null);
-        using var input = SensitiveProcessInput.CopyFrom(new byte[1024 * 1024], TimeSpan.FromSeconds(cancel ? 15 : 1));
+        // The child prints its PID only after JVM start-up; a 1 s transfer limit could expire first on slow
+        // hosts (Intel macOS CI), killing it before the PID was reported. Keep the limit above start-up time.
+        using var input = SensitiveProcessInput.CopyFrom(new byte[1024 * 1024], TimeSpan.FromSeconds(cancel ? 15 : 5));
         var owned = OwnedBytes(input);
         var timer = Stopwatch.StartNew();
         if (cancel) await Assert.ThrowsAsync<OperationCanceledException>(async () => await runner.StartAsync(fixture.Raw("neverread") with { SensitiveInput = input }, capture, cancellation.Token));
         else await Assert.ThrowsAsync<TimeoutException>(async () => await runner.StartAsync(fixture.Raw("neverread") with { SensitiveInput = input }, capture));
-        Assert.IsLessThan(TimeSpan.FromSeconds(10), timer.Elapsed);
+        Assert.IsLessThan(TimeSpan.FromSeconds(cancel ? 10 : 15), timer.Elapsed);
         var pid = await capture.Pid.Task.WaitAsync(TimeSpan.FromSeconds(5));
         try { using var exited = Process.GetProcessById(pid); Assert.IsTrue(exited.HasExited); }
         catch (ArgumentException) { /* The confirmed fixture child no longer exists. */ }

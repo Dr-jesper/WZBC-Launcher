@@ -419,7 +419,8 @@ internal sealed class WorldPathSnapshot
 }
 
 // Native identity is needed because SafePath and JavaTrustTree's regular-file check do not return handle/path identity.
-// Layouts: Apple XNU bsd/sys/stat.h __DARWIN_STRUCT_STAT64 (arm64); Linux include/uapi/linux/stat.h;
+// Layouts: Apple XNU bsd/sys/stat.h __DARWIN_STRUCT_STAT64 (arm64 lstat/fstat; x86_64 only via the $INODE64
+// variants, because the plain x86_64 symbols still return the legacy 32-bit-inode struct); Linux include/uapi/linux/stat.h;
 // Microsoft FILE_ID_INFO / BY_HANDLE_FILE_INFORMATION. Windows and Linux need their own native execution gates.
 internal readonly record struct WorldFileIdentity(ulong Device, ulong Index, ulong IndexHigh, bool Directory, uint Links, long Size,
     long WriteSeconds, long WriteNanoseconds, long ChangeSeconds, long ChangeNanoseconds)
@@ -439,7 +440,7 @@ internal readonly record struct WorldFileIdentity(ulong Device, ulong Index, ulo
             if (handle.IsInvalid) throw new IOException("Cannot obtain world path identity.", new System.ComponentModel.Win32Exception(Marshal.GetLastWin32Error())); return FromHandle(handle);
         }
         var bytes = new byte[256];
-        if (OperatingSystem.IsMacOS()) { if (LStat(path, bytes) != 0) throw new IOException("Cannot stat world path."); return Darwin(bytes); }
+        if (OperatingSystem.IsMacOS()) { if ((DarwinLegacyStatSymbols ? LStat64(path, bytes) : LStat(path, bytes)) != 0) throw new IOException("Cannot stat world path."); return Darwin(bytes); }
         if (OperatingSystem.IsLinux()) { if (Statx(-100, path, 0x100, 0x7ff, bytes) != 0) throw new IOException("Cannot stat world path."); return Linux(bytes); }
         throw new PlatformNotSupportedException("World file identity is unavailable on this platform.");
     }
@@ -458,11 +459,14 @@ internal readonly record struct WorldFileIdentity(ulong Device, ulong Index, ulo
                 directory ? 0 : ((long)info.Write.dwHighDateTime << 32) | (uint)info.Write.dwLowDateTime, 0, 0, 0);
         }
         var bytes = new byte[256]; var fd = handle.DangerousGetHandle().ToInt32();
-        if (OperatingSystem.IsMacOS()) { if (FStat(fd, bytes) != 0) throw new IOException("Cannot stat open world file."); return Darwin(bytes); }
+        if (OperatingSystem.IsMacOS()) { if ((DarwinLegacyStatSymbols ? FStat64(fd, bytes) : FStat(fd, bytes)) != 0) throw new IOException("Cannot stat open world file."); return Darwin(bytes); }
         if (OperatingSystem.IsLinux()) { if (Statx(fd, "", 0x1000, 0x7ff, bytes) != 0) throw new IOException("Cannot stat open world file."); return Linux(bytes); }
         throw new PlatformNotSupportedException("World file identity is unavailable on this platform.");
     }
-    private static WorldFileIdentity Darwin(byte[] bytes)
+    // x86_64 macOS keeps the pre-10.5 ino32 layout behind plain lstat/fstat; arm64 never had it.
+    internal static bool UsesDarwinInode64Variants(Architecture architecture) => architecture == Architecture.X64;
+    private static readonly bool DarwinLegacyStatSymbols = OperatingSystem.IsMacOS() && UsesDarwinInode64Variants(RuntimeInformation.ProcessArchitecture);
+    internal static WorldFileIdentity Darwin(byte[] bytes)
     {
         var mode = BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(4)); var links = BinaryPrimitives.ReadUInt16LittleEndian(bytes.AsSpan(6));
         var directory = ValidateType(mode, links);
@@ -491,6 +495,8 @@ internal readonly record struct WorldFileIdentity(ulong Device, ulong Index, ulo
     }
     [DllImport("libc", EntryPoint = "lstat", SetLastError = true)] private static extern int LStat([MarshalAs(UnmanagedType.LPUTF8Str)] string path, [Out] byte[] buffer);
     [DllImport("libc", EntryPoint = "fstat", SetLastError = true)] private static extern int FStat(int descriptor, [Out] byte[] buffer);
+    [DllImport("libc", EntryPoint = "lstat$INODE64", SetLastError = true)] private static extern int LStat64([MarshalAs(UnmanagedType.LPUTF8Str)] string path, [Out] byte[] buffer);
+    [DllImport("libc", EntryPoint = "fstat$INODE64", SetLastError = true)] private static extern int FStat64(int descriptor, [Out] byte[] buffer);
     [DllImport("libc", EntryPoint = "statx", SetLastError = true)] private static extern int Statx(int descriptor, [MarshalAs(UnmanagedType.LPUTF8Str)] string path, int flags, uint mask, [Out] byte[] buffer);
     [DllImport("kernel32.dll", EntryPoint = "CreateFileW", CharSet = CharSet.Unicode, SetLastError = true)] private static extern SafeFileHandle CreateFile(string path, uint access, uint share, IntPtr security, uint mode, uint flags, IntPtr template);
     [DllImport("kernel32.dll", SetLastError = true)] [return: MarshalAs(UnmanagedType.Bool)] private static extern bool GetFileInformationByHandle(SafeFileHandle handle, out WindowsInformation information);
