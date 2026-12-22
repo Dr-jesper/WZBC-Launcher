@@ -31,12 +31,17 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-latest
+          # The Intel pool queues independently of the arm64 one. The package is still
+          # cross-published for osx-arm64; tests run for the host (osx-x64) because an
+          # x86_64 Mac cannot execute arm64 code.
+          - runner: macos-15-intel
             rid: osx-arm64
+            test_rid: osx-x64
             publish: true
             product: WZBC-Launcher-macos-arm64
           - runner: windows-2025
             rid: win-x64
+            test_rid: win-x64
             publish: true
             product: WZBC-Launcher-desktop-win-x64
     runs-on: ${{ matrix.runner }}
@@ -75,7 +80,7 @@ jobs:
       - name: Portable Core and protocol tests
         shell: pwsh
         env:
-          TARGET_RID: ${{ matrix.rid }}
+          TARGET_RID: ${{ matrix.test_rid }}
         run: |
           $filter='TestCategory!=NativeCredential&TestCategory!=OnlineJava&TestCategory!=JavaTrustInterop'
           if(-not $IsMacOS){$filter+='&TestCategory!=MacOSNativeArgv'}
@@ -84,8 +89,13 @@ jobs:
       - name: Shared Avalonia Headless tests
         shell: pwsh
         env:
-          TARGET_RID: ${{ matrix.rid }}
+          TARGET_RID: ${{ matrix.test_rid }}
         run: ./scripts/dev/Invoke-Dev.ps1 -RunId headless -Action Test -EntryProject tests/SHOU.Launcher.Desktop.Tests/SHOU.Launcher.Desktop.Tests.csproj -RuntimeIdentifier $env:TARGET_RID -Configuration Release
+      - name: Require a native arm64 host for signed Mac candidates
+        if: matrix.rid == 'osx-arm64' && github.event_name != 'pull_request' && env.HAS_MACOS_SIGNING == 'true' && runner.arch != 'ARM64'
+        run: |
+          echo "::error::Signed candidates run the broker and packaged-credential tests, which need an arm64 Mac. Use an arm64 runner or build ad-hoc."
+          exit 1
       - name: Import fixed Mac candidate signing identity
         if: matrix.rid == 'osx-arm64' && github.event_name != 'pull_request' && env.HAS_MACOS_SIGNING == 'true'
         env:

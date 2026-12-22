@@ -7,7 +7,7 @@
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
     <!-- Keep lock targets stable across native hosts and portable Linux test jobs.
          Product publishing remains restricted to the three supported Desktop RIDs. -->
-    <RuntimeIdentifiers>osx-arm64;win-x64;win-arm64;linux-x64</RuntimeIdentifiers>
+    <RuntimeIdentifiers>osx-arm64;osx-x64;win-x64;win-arm64;linux-x64</RuntimeIdentifiers>
     <Deterministic>true</Deterministic>
     <UseSharedCompilation>false</UseSharedCompilation>
     <Version>1.3.0</Version>

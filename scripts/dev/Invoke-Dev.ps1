@@ -2,7 +2,7 @@
 param([ValidateSet('main','ui','platform')][string]$Worker='main',
     [Parameter(Mandatory)][string]$RunId,
     [ValidateSet('Publish','Build','Test')][string]$Action='Build',
-    [ValidateSet('osx-arm64','win-x64','win-arm64','linux-x64')][string]$RuntimeIdentifier='osx-arm64',
+    [ValidateSet('osx-arm64','osx-x64','win-x64','win-arm64','linux-x64')][string]$RuntimeIdentifier='osx-arm64',
     [ValidateSet('Debug','CI','Beta','Release')][string]$Configuration='Release',
     [string]$EntryProject='src/SHOU.Launcher.Desktop/SHOU.Launcher.Desktop.csproj',
     [string]$EnvFile='.env',[string]$Case='default',
@@ -21,6 +21,7 @@ $output=Join-Path $TaskRoot "dist/$RunId/Desktop/$Configuration/$RuntimeIdentifi
 $command=@($pwsh,'-NoProfile','-File')
 if ($Action -eq 'Publish') {
     if($RuntimeIdentifier -eq 'linux-x64'){throw 'Linux is a portable-test target; no Linux product host is registered.'}
+    if($RuntimeIdentifier -eq 'osx-x64'){throw 'osx-x64 only hosts tests on Intel Mac runners; the Mac product is osx-arm64.'}
     $command+=@((Join-Path $repo 'scripts/conduit/Publish-Desktop.ps1'),'-RuntimeIdentifier',$RuntimeIdentifier,'-Configuration',$Configuration,'-Dotnet',$dotnet,'-EnvFile',$EnvFile,'-BuildRoot',$build,'-OutputRoot',$output)
     if($ReleaseTag){$command+=@('-ReleaseTag',$ReleaseTag)}
     if($Prerelease){$command+='-Prerelease'}
