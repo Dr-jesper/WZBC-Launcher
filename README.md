@@ -119,9 +119,9 @@ dotnet test PCL.Launcher.Test/PCL.Launcher.Test.csproj -c Beta -p:Platform=x64
 
 ## 署名与致谢
 
-- **维护**：[Dr-jesper](https://github.com/Dr-jesper)（负责发布与支持）。校名仅用于说明社团背景，本项目未获温州商学院官方背书。联系邮箱：[1175234170@qq.com](mailto:1175234170@qq.com)。
+- **维护**：[Dr-jesper](https://github.com/Dr-jesper)（负责发布与支持）。联系邮箱：[1175234170@qq.com](mailto:1175234170@qq.com)。
 - **社团与素材**：校园复建作品和社团标志由温州商学院 Minecraft 社创作，权利归原作者及社团所有，仅授权本项目使用。校名只用于说明社团背景，本项目未获温州商学院官方背书。
-- **上游项目**：基于 [Conduit-Club/SHOU-Launcher](https://github.com/Conduit-Club/SHOU-Launcher)（SHOU-PCL，原社团版作者 Moeary）、[PCL Community 的 PCL-CE](https://github.com/PCL-Community/PCL-CE) 和 [龙腾猫跃的 Plain Craft Launcher](https://github.com/Meloong-Git/PCL)。喜欢的话也可以 [赞助原作者](https://ifdian.net/a/LTCat)。
+- **上游项目**：基于 [Conduit-Club/SHOU-Launcher](https://github.com/Conduit-Club/SHOU-Launcher)（SHOU-PCL，原社团版作者 [Moeary](https://github.com/Moeary)）、[PCL Community 的 PCL-CE](https://github.com/PCL-Community/PCL-CE) 和 [龙腾猫跃的 Plain Craft Launcher](https://github.com/Meloong-Git/PCL)。喜欢的话也可以 [赞助原作者](https://ifdian.net/a/LTCat)。
 
 ## 许可证
 

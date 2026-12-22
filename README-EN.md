@@ -121,7 +121,7 @@ See [.env.example](.env.example) for the credential format. Only `PCL_MS_CLIENT_
 
 - **Author**: [Dr-jesper](https://github.com/Dr-jesper) — development, releases, and support. Contact: [1175234170@qq.com](mailto:1175234170@qq.com).
 - **Club and artwork**: the campus rebuild and club logo were created by the Wenzhou Business College Minecraft Club; rights stay with their creators and the club, licensed for use in this project only. The college name only describes the club's background; this project is not endorsed by Wenzhou Business College.
-- **Upstream**: built on [Conduit-Club/SHOU-Launcher](https://github.com/Conduit-Club/SHOU-Launcher) (SHOU-PCL, original club edition by Moeary), [PCL-CE by PCL Community](https://github.com/PCL-Community/PCL-CE), and [Plain Craft Launcher by LTCat](https://github.com/Meloong-Git/PCL). If you like it, consider [sponsoring the original author](https://ifdian.net/a/LTCat).
+- **Upstream**: built on [Conduit-Club/SHOU-Launcher](https://github.com/Conduit-Club/SHOU-Launcher) (SHOU-PCL, original club edition by [Moeary](https://github.com/Moeary)), [PCL-CE by PCL Community](https://github.com/PCL-Community/PCL-CE), and [Plain Craft Launcher by LTCat](https://github.com/Meloong-Git/PCL). If you like it, consider [sponsoring the original author](https://ifdian.net/a/LTCat).
 
 ## License
 
