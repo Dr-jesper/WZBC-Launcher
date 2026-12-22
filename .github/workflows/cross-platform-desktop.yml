@@ -149,7 +149,6 @@ jobs:
           name: ${{ matrix.product }}
           path: |
             ${{ runner.temp }}/shou-desktop-dev/dist/candidate/**/WZBC-Launcher-*.zip
-            ${{ runner.temp }}/shou-desktop-dev/dist/candidate/**/WZBC-Launcher-*.zip.sha256
           if-no-files-found: error
       - name: Upload candidate and evidence
         if: always()
@@ -158,7 +157,6 @@ jobs:
           name: Desktop-Release-${{ matrix.rid }}-${{ github.sha }}-${{ github.run_id }}
           path: |
             ${{ runner.temp }}/shou-desktop-dev/dist/**/*.zip
-            ${{ runner.temp }}/shou-desktop-dev/dist/**/*.sha256
             ${{ runner.temp }}/shou-desktop-dev/dist/**/BUILD-INFO.json
             ${{ runner.temp }}/shou-desktop-dev/dist/**/SIGNING-INFO.json
             ${{ runner.temp }}/shou-desktop-dev/dist/**/CREDENTIAL-BROKER-INFO.json

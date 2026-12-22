@@ -88,8 +88,6 @@ try {
             Compress-Archive -Path (Join-Path $destination '*') -DestinationPath (Join-Path $output ($identity.ArchiveStem + '.zip'))
         }
         $archive = Join-Path $output ($identity.ArchiveStem + '.zip')
-        $hash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
-        "$hash  $([IO.Path]::GetFileName($archive))" | Set-Content -LiteralPath "$archive.sha256" -Encoding ascii
         $finalOwner = if ($RuntimeIdentifier -eq 'osx-arm64') { Join-Path $output 'WZBC-Launcher.app/Contents/MacOS/SHOU.Launcher.Core.dll' } else { Join-Path $output 'WZBC-Launcher/SHOU.Launcher.Desktop.exe' }
         if ((Get-FileHash $owner).Hash -ne (Get-FileHash $finalOwner).Hash) { throw 'Final package configuration owner mismatch.' }
         $null = & (Join-Path $PSScriptRoot 'Assert-ClientCredentials.ps1') -AssemblyPath $finalOwner

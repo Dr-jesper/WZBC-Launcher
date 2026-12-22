@@ -54,8 +54,6 @@ foreach($file in @($distRoots | ForEach-Object {Get-ChildItem -LiteralPath $_ -F
     }
     if($info.credential_verification.MS_CLIENT_IDConfigured -ne $true -or $info.credential_verification.CURSEFORGE_API_KEYEmbedded -ne $true){throw 'Release client configuration was not verified.'}
     $hash=(Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
-    $sidecar=Get-Content -Raw -LiteralPath ($archive+'.sha256')
-    if($sidecar.Trim() -cne "$hash  $name"){throw 'Package checksum sidecar does not match its ZIP.'}
     $zip=[IO.Compression.ZipFile]::OpenRead($archive)
     try{
         if($info.runtime.StartsWith('win-')){
@@ -98,21 +96,18 @@ try{
     # records stay in Actions evidence and must not become release attachments.
     $evidence=Join-Path $stage 'evidence'
     $null=New-Item -ItemType Directory -Path $evidence
-    $checksums=@();$records=@()
+    $records=@()
     foreach($rid in $rids){
         $item=$packages[$rid];$name=[IO.Path]::GetFileName($item.archive)
         Copy-Item -LiteralPath $item.archive -Destination $stage
-        Copy-Item -LiteralPath ($item.archive+'.sha256') -Destination $evidence
         Copy-Item -LiteralPath $item.metadata -Destination (Join-Path $evidence "BUILD-INFO-$rid.json")
         if($rid -eq 'osx-arm64'){
             foreach($document in @('SIGNING-INFO','CREDENTIAL-BROKER-INFO')){
                 Copy-Item -LiteralPath (Join-Path (Split-Path $item.metadata) ($document+'.json')) -Destination (Join-Path $evidence "$document-$rid.json")
             }
         }
-        $checksums+="$($item.sha256)  $name"
         $records+=@{runtime=$rid;file=$name;sha256=$item.sha256;bytes=$item.bytes}
     }
-    $checksums | Set-Content -LiteralPath (Join-Path $evidence 'SHA256SUMS.txt') -Encoding ascii
     $summary=@{version=$Version;codename=$Codename;tag=$Tag;source_sha=$SourceSha;prerelease=[bool]$Prerelease;entry='Avalonia Desktop';packages=$records}
     $summary | ConvertTo-Json -Depth 5 | Set-Content -LiteralPath (Join-Path $evidence 'RELEASE-MANIFEST.json') -Encoding utf8
     [IO.Directory]::Move($stage,$outputPath)

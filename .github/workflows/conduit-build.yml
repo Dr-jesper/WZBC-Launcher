@@ -30,7 +30,6 @@ jobs:
           name: SHOU-PCL-win-x64
           path: |
             artifacts/conduit/*.zip
-            artifacts/conduit/*.sha256
           if-no-files-found: error
       - name: Club regression tests
         shell: pwsh

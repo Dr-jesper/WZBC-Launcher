@@ -6,7 +6,7 @@
 
 <h1 align="center">WZBC-Launcher</h1>
 
-<p align="center">温州商学院 Minecraft 社（WZBC MC）的 Windows 启动器：装游戏、管账号、配实例，也能直接连社团服。</p>
+<p align="center">温州商学院 Minecraft 社（WZBC MC）的 Windows 启动器，基于 PCL 开发，用于安装和管理游戏，并连接社团服务器。</p>
 
 <p align="center">
   <a href="https://github.com/Dr-jesper/WZBC-Launcher/releases"><img alt="Release" src="https://img.shields.io/github/v/release/Dr-jesper/WZBC-Launcher?label=release&color=5F1885"></a>
@@ -38,11 +38,11 @@
   </tr>
 </table>
 
-首页左侧是账号区，右侧是社团信息和“启动后前往”，半透明卡片能透出后面的校园轮播。服务器卡片每 30 秒刷新一次，显示图标、人数、延迟和彩色 MOTD；选中哪张，启动游戏就自动进哪个服。
+首页左侧为账号面板，右侧为社团信息和“启动后前往”服务器选择，背景为校园复建轮播图。服务器卡片每 30 秒刷新一次，显示服务器图标、在线人数、延迟和 MOTD。选择一台服务器后，游戏启动时会自动加入该服务器。
 
 ## 校园实景
 
-首页背景轮播用的是社团成员在游戏里一砖一瓦复建的温州商学院校园。
+首页背景轮播展示的是社团成员在 Minecraft 中复建的温州商学院校园。
 
 <table>
   <tr>
@@ -69,11 +69,11 @@
 
 ## 主要功能
 
-- **社团直达**：首页放了官网、入服指南、更新日志、皮肤站和校园地图入口。启动可选直连模组服（双线路）、校园复建服，或只开游戏；服务器卡片实时显示图标、在线人数、延迟和 MOTD。
-- **游戏与资源管理**：沿用 PCL 的下载安装功能，模组、整合包、资源包、光影和前置都能管；下载源可调优先级，也能开 aria2 加速。
-- **多账号分组**：支持 Microsoft 正版、WZBC Skin、LittleSkin、MUA 和离线角色。列表分成“正版验证”与“第三方 / 离线”两组，区分是否核验 Minecraft 所有权。
-- **社团主题**：默认 WZBC 紫（#5F1885），另有奶蛙配色、奶蛙黄两套，都支持深浅模式；升级或移动目录后主题选择照常保留。首页轮播图也可以换成自己的图片。
-- **实用细节**：内置 Java 证书信任修复、Microsoft 账号 3D 皮肤预览；账号和缓存目录独立存放，不读取其他启动器的共享账号。
+- **社团服务器**：首页提供社团官网、入服指南、更新日志、皮肤站和校园地图的入口。启动时可以选择进入模组服（两条线路）或校园复建服，也可以只启动游戏。
+- **游戏与资源管理**：保留 PCL 的下载与安装功能，支持模组、整合包、资源包、光影和前置库。下载源的优先级可以调整，并可选用 aria2 加速。
+- **账号管理**：支持 Microsoft 正版、WZBC Skin、LittleSkin、MUA 和离线角色。账号列表分为“正版验证”和“第三方 / 离线”两组，用于区分是否核验 Minecraft 所有权。
+- **主题**：默认使用 WZBC 紫（#5F1885），另提供奶蛙配色和奶蛙黄两套主题，均支持浅色和深色模式。主题设置在升级或移动目录后保留；首页轮播图可以替换为自定义图片。
+- **其他**：内置 Java 证书信任修复和 Microsoft 账号 3D 皮肤预览。账号与缓存目录独立存放，不读取其他启动器的共享账号。
 
 ## 登录方式与所有权
 
@@ -83,21 +83,21 @@
 | WZBC Skin / LittleSkin / MUA | 只验证对应皮肤站的账号与角色，**不核验 Minecraft 所有权** | 可用，可进入社团服务器 |
 | 离线角色 | 只有本地名称与 UUID，**不核验任何身份或所有权** | 仅可启动不要求在线认证的本地实例，不能用于社团服务器入口 |
 
-首页、实例页、服务器卡片、导出的启动脚本等所有启动入口都走同一套准入校验：实例的认证要求和社团服务器的账号来源限制都满足才能启动。完整规则见 [账号准入策略](docs/wzbc/ACCOUNT-ADMISSION.md)。
+所有启动入口（首页、实例页、服务器卡片、导出的启动脚本等）使用同一套准入规则：只有同时满足实例的认证要求和社团服务器的账号来源限制，才能启动游戏。完整规则见 [账号准入策略](docs/wzbc/ACCOUNT-ADMISSION.md)。
 
 <p align="center"><img src="docs/wzbc/images/about.jpg" alt="关于页" width="80%"></p>
 
 ## 下载与使用
 
-1. 在 [Releases](https://github.com/Dr-jesper/WZBC-Launcher/releases) 下载 `WZBC-Launcher-win-x64.zip`，可以用同页的 `.sha256` 文件校验。
-2. 解压后运行 `WZBC-Launcher-win-x64.exe`。启动器自带 .NET 运行时，运行 Minecraft 本体仍需要 Java。
-3. 登录 Microsoft 账号，或添加皮肤站 / 离线角色，准备好游戏实例，选好“启动后前往”的服务器就能开玩。
+1. 从 [Releases](https://github.com/Dr-jesper/WZBC-Launcher/releases) 下载 `WZBC-Launcher-win-x64.zip`。
+2. 解压后运行 `WZBC-Launcher-win-x64.exe`。启动器已包含 .NET 运行时，运行 Minecraft 仍需要 Java。
+3. 登录 Microsoft 账号，或添加皮肤站账号、离线角色；准备好游戏实例后，在“启动后前往”中选择服务器并启动游戏。
 
-服务器版本和入服要求以 [入服说明](https://wzbcmc.cn/servers.html) 为准。发行包不含 Minecraft 本体、玩家账号或社团整合包。
+服务器版本与入服要求以 [入服说明](https://wzbcmc.cn/servers.html) 为准。发行包不包含 Minecraft 游戏文件、玩家账号或社团整合包。
 
 ## 本地构建
 
-需要 Windows x64 和 .NET 10 SDK，源码放在中文路径下也能正常编译。
+需要 Windows x64 和 .NET 10 SDK，源码路径中包含中文字符不影响编译。
 
 ```powershell
 # 运行测试
@@ -108,9 +108,9 @@ dotnet test PCL.Launcher.Test/PCL.Launcher.Test.csproj -c Beta -p:Platform=x64
 ./scripts/conduit/Publish.ps1 -EnvFile 'D:\secrets\wzbc.env' -OutputRoot artifacts/check -BuildOnly
 ```
 
-凭据格式见 [.env.example](.env.example)，只读取 `PCL_MS_CLIENT_ID`（Microsoft 公开应用 ID）和 `PCL_CURSEFORGE_API_KEY`，进程环境变量优先。构建脚本不会执行凭据文件，也不会把它打进发行包；构建结束会检查配置项是否已嵌入 EXE，日志只输出 True/False，不打印具体值。不填也能编译，只是对应在线功能保持关闭。详见 [构建文档](docs/wzbc/BUILD.md)。
+凭据格式见 [.env.example](.env.example)。构建脚本只读取 `PCL_MS_CLIENT_ID`（Microsoft 公开应用 ID）和 `PCL_CURSEFORGE_API_KEY`，进程环境变量优先。凭据文件不会被执行，也不会打入发行包；构建完成后，脚本会检查这些配置是否已嵌入 EXE，日志只输出 True/False，不输出具体值。未提供凭据时仍可编译，相应的在线功能保持关闭。详见 [构建文档](docs/wzbc/BUILD.md)。
 
-仓库同时包含跨平台桌面端源码（Windows / macOS，macOS 正式包通过 GitHub Actions 构建）。
+仓库同时包含跨平台桌面端（Windows / macOS）源码，macOS 版本通过 GitHub Actions 构建。
 
 ## 相关文档
 
@@ -119,11 +119,10 @@ dotnet test PCL.Launcher.Test/PCL.Launcher.Test.csproj -c Beta -p:Platform=x64
 
 ## 署名与致谢
 
-- **维护**：[Dr-jesper](https://github.com/Dr-jesper)（负责发布与支持）。联系邮箱：[1175234170@qq.com](mailto:1175234170@qq.com)。
+- **维护**：[Dr-jesper](https://github.com/Dr-jesper)，负责发布与支持。联系邮箱：[1175234170@qq.com](mailto:1175234170@qq.com)。
 - **社团与素材**：校园复建作品和社团标志由温州商学院 Minecraft 社创作，权利归原作者及社团所有，仅授权本项目使用。校名只用于说明社团背景，本项目未获温州商学院官方背书。
-- **上游项目**：基于 [Conduit-Club/SHOU-Launcher](https://github.com/Conduit-Club/SHOU-Launcher)（SHOU-PCL，原社团版作者 [Moeary](https://github.com/Moeary)）、[PCL Community 的 PCL-CE](https://github.com/PCL-Community/PCL-CE) 和 [龙腾猫跃的 Plain Craft Launcher](https://github.com/Meloong-Git/PCL)。喜欢的话也可以 [赞助原作者](https://ifdian.net/a/LTCat)。
+- **上游项目**：本项目基于 [Conduit-Club/SHOU-Launcher](https://github.com/Conduit-Club/SHOU-Launcher)（SHOU-PCL，原社团版作者 [Moeary](https://github.com/Moeary)）、[PCL Community 的 PCL-CE](https://github.com/PCL-Community/PCL-CE) 和 [龙腾猫跃的 Plain Craft Launcher](https://github.com/Meloong-Git/PCL) 开发。如需支持 PCL 原作者，可前往 [爱发电赞助](https://ifdian.net/a/LTCat)。
 
 ## 许可证
 
 本项目采用混合许可：`Plain Craft Launcher 2/` 目录沿用其 [LICENCE](Plain%20Craft%20Launcher%202/LICENCE) 中的 PCL 分发有限许可；其余源码适用根目录 [Apache-2.0](LICENSE) 及各文件头部声明；第三方依赖遵循各自许可证。完整范围见 [LICENSING.md](LICENSING.md)。
-

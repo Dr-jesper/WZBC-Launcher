@@ -76,8 +76,6 @@ try {
         throw 'Unexpected publish output; inspect it before packaging.'
     }
     Compress-Archive -LiteralPath @($packageNames | ForEach-Object { Join-Path $output $_ }) -DestinationPath $archive
-    $hash = (Get-FileHash -LiteralPath $archive -Algorithm SHA256).Hash.ToLowerInvariant()
-    "$hash  $name.zip" | Set-Content "$archive.sha256" -Encoding ascii
     Write-Host "Published: $archive"
 } finally {
     Get-ChildItem Env:PCL_* | ForEach-Object { [Environment]::SetEnvironmentVariable($_.Name, $null, 'Process') }

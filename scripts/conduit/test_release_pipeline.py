@@ -80,7 +80,6 @@ def main():
         file = folder / f'WZBC-Launcher-{rid}-v1.6.zip'
         with zipfile.ZipFile(file, 'w', compression=zipfile.ZIP_DEFLATED) as z:
             for name, value in entries.items(): z.writestr(name, value)
-        (folder / (file.name + '.sha256')).write_text(hashlib.sha256(file.read_bytes()).hexdigest() + '  ' + file.name + '\n')
     for rid, machine in [('win-x64', 0x8664), ('win-arm64', 0xaa64)]:
         folder = baseline / 'dist' / rid; folder.mkdir()
         exe = bytearray(512); exe[:2] = b'MZ'; struct.pack_into('<I', exe, 60, 128); exe[128:132] = b'PE\0\0'; struct.pack_into('<H', exe, 132, machine)
@@ -134,7 +133,6 @@ def main():
         ('mixed-source', lambda b: metadata_change(b, 'source_sha', '2' * 40), 'identity/source/release mode mismatch'),
         ('wrong-codename', lambda b: metadata_change(b, 'codename', 'old'), 'identity/source/release mode mismatch'),
         ('missing-client-config', missing_config, 'client configuration'),
-        ('wrong-checksum', lambda b: next((b / 'dist/win-x64').glob('*.sha256')).write_text('bad'), 'checksum sidecar'),
         ('loose-dll-denied', lambda b: rewrite_zip(b, 'win-x64', lambda e: e.update({'loose.dll': b'extra'})), 'one EXE'),
         ('wrong-pe-machine', wrong_machine, 'architecture'),
         ('changed-broker', lambda b: rewrite_zip(b, 'osx-arm64', lambda e: e.update({'WZBC-Launcher.app/Contents/Helpers/SHOU.CredentialBroker': b'changed'})), 'frozen credential'),
@@ -156,12 +154,12 @@ def main():
             assert len(result['packages']) == 3 and result['source_sha'] == source and result['prerelease'] is True
             public = {p.name for p in destination.iterdir() if p.is_file()}
             assert public == {f'WZBC-Launcher-{rid}-v1.6.zip' for rid in ['osx-arm64', 'win-x64', 'win-arm64']}, public
-            assert len(list(evidence.iterdir())) == 10, 'Internal verification records must remain available.'
+            assert len(list(evidence.iterdir())) == 6, 'Internal verification records must remain available.'
+            assert not list(destination.rglob('*.sha256')) and not (evidence / 'SHA256SUMS.txt').exists(), 'No checksum files are produced.'
             for package in result['packages']:
                 name = package['file']
                 digest = hashlib.sha256((destination / name).read_bytes()).hexdigest()
                 assert digest == package['sha256']
-                assert (evidence / (name + '.sha256')).read_text().strip() == digest + '  ' + name
     result = dict(status='PASS', cases=cases, fixture_only=True, user_refs_modified=False, releases_created=False)
     (out / 'result.json').write_text(json.dumps(result, indent=2) + '\n'); print(json.dumps(result, indent=2))
 

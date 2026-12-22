@@ -32,7 +32,7 @@ dotnet test PCL.Launcher.Test/PCL.Launcher.Test.csproj -c Beta -p:Platform=x64
 ```powershell
 # 仅构建并校验，不生成 ZIP
 ./scripts/conduit/Publish.ps1 -EnvFile 'D:\secrets\wzbc.env' -OutputRoot artifacts/check -BuildOnly
-# 生成 Windows x64 自包含便携 ZIP 与 SHA-256
+# 生成 Windows x64 自包含便携 ZIP
 ./scripts/conduit/Publish.ps1 -EnvFile 'D:\secrets\wzbc.env' -OutputRoot artifacts/package
 ```
 
@@ -48,7 +48,7 @@ dotnet test PCL.Launcher.Test/PCL.Launcher.Test.csproj -c Beta -p:Platform=x64
 
 ## CI 与手动发行
 
-GitHub Actions 只做 BuildOnly 和离线测试，仅上传测试报告，不会自动发布。公开发行由维护者手动完成：检查源码与测试、核对 ZIP 清单和 SHA-256，再上传到本仓库的 Release 附件。
+GitHub Actions 只做 BuildOnly 和离线测试，仅上传测试报告，不会自动发布。公开发行由维护者手动完成：检查源码与测试、核对 ZIP 清单，再上传到本仓库的 Release 附件。
 
 ## 账号说明
 
