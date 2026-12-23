@@ -55,6 +55,7 @@
   <ItemGroup>
     <EmbeddedResource Include="..\Plain Craft Launcher 2\metadata.json" LogicalName="PCL.metadata.json" />
     <EmbeddedResource Include="..\Plain Craft Launcher 2\Modules\Minecraft\ModLaunch.cs" LogicalName="LaunchPipelineSource" />
+    <EmbeddedResource Include="..\PCL.Core\Minecraft\Profile\ProfileService.cs" LogicalName="ProfileServiceSource" />
     <EmbeddedResource Include="Conduit\Fixtures\emsign-g3.pem" LogicalName="Conduit.emsign-g3.pem" />
   </ItemGroup>
   <ItemGroup>

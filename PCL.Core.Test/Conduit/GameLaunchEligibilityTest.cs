@@ -11,6 +11,16 @@ namespace PCL.Core.Test.Conduit;
 public sealed class GameLaunchEligibilityTest
 {
     [TestMethod]
+    public void MicrosoftIdentityIsCheckedBeforeUpdatingSelectedProfile()
+    {
+        using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream("ProfileServiceSource")!;
+        using var reader = new StreamReader(stream);
+        var source = reader.ReadToEnd();
+        var check = source.IndexOf("if (canUseExisting && profileType == ProfileType.Microsoft) EnsureSelectedMicrosoftIdentity(existing!, result);", StringComparison.Ordinal);
+        Assert.IsTrue(check >= 0 && check < source.IndexOf("var matched = canUseExisting ? existing", StringComparison.Ordinal));
+    }
+
+    [TestMethod]
     public void SharedLaunchAndScriptPipelineRetainsEligibilityGuards()
     {
         // Source wiring contract, not an end-to-end UI/game test. The app cannot
@@ -20,10 +30,16 @@ public sealed class GameLaunchEligibilityTest
         var source = reader.ReadToEnd().Replace("\r\n", "\n");
         StringAssert.Contains(source, "private static void McLaunchPrecheck()\n    {\n        GameLaunchEligibility.EnsureCanStartPrecheck(ProfileService.Current);");
         StringAssert.Contains(source, "private static void EnsureLaunchAccount(bool authenticated)\n    {\n        var profile = ProfileService.Current;\n        GameLaunchEligibility.EnsureCanStart(profile);");
-        StringAssert.Contains(source, "if (profile?.ProfileType == ProfileType.Microsoft)\n            GameLaunchEligibility.EnsureCanStartPrecheck(profile);");
-        StringAssert.Contains(source, "EnsureLaunchContext(profile, authenticated: false);");
+        StringAssert.Contains(source, "GameLaunchEligibility.EnsureCanEnterLogin(profile);\n        EnsureLaunchContext(profile, authenticated: false);");
         StringAssert.Contains(source, "EnsureLaunchContext(profile, authenticated);");
-        StringAssert.Contains(source, "LaunchAccountPolicy.Evaluate(profile, GetLaunchAccountRules())");
+        var context = source[source.IndexOf("private static void EnsureLaunchContext(", StringComparison.Ordinal)..];
+        context = context[..context.IndexOf("\n    }", StringComparison.Ordinal)];
+        StringAssert.Contains(context, "!snapshot.MatchesIdentity(profile)");
+        StringAssert.Contains(context, "_launchInstancePath != ModInstanceList.McMcInstanceSelected?.PathInstance");
+        StringAssert.Contains(context, "_launchTargetServer != ResolveRequestedServer()");
+        StringAssert.Contains(context, "LaunchAccountPolicy.Evaluate(profile, GetLaunchAccountRules())");
+        StringAssert.Contains(context, "if (rejection != LaunchAccountRejection.None) throw new InvalidOperationException");
+        StringAssert.Contains(source, "PreferredProfileId = input.ForceReselectProfile ? null : existing?.Uuid");
         var login = source[source.IndexOf("private static void McLoginStart(", StringComparison.Ordinal)..];
         var load = login.IndexOf("loader.WaitForExit(data.input, mcLoginLoader, true);", StringComparison.Ordinal);
         Assert.IsTrue(load > 0);
@@ -63,6 +79,36 @@ public sealed class GameLaunchEligibilityTest
         AssertReason(invalidated, "认证已失效");
         AssertReason(empty, "会话已过期");
         AssertReason(expired, "会话已过期");
+    }
+
+    [TestMethod]
+    [DataRow(ProfileType.Authlib, "", "login", "password")]
+    [DataRow(ProfileType.Authlib, "https://auth.example.test", " ", "password")]
+    [DataRow(ProfileType.Authlib, "https://auth.example.test", "login", null)]
+    [DataRow(ProfileType.Authlib, "https://auth.example.test", "login", " ")]
+    [DataRow(ProfileType.YggdrasilConnect, "https://auth.example.test", "login", "password")]
+    public void TokenlessThirdPartyLoginRequiresCompleteAuthlibCredentials(
+        ProfileType type, string server, string login, string? password)
+    {
+        var profile = Profile(type);
+        profile.AccessToken = "";
+        profile.Server = server;
+        profile.LoginName = login;
+        profile.Password = password;
+        var error = Assert.ThrowsExactly<InvalidOperationException>(() => GameLaunchEligibility.EnsureCanEnterLogin(profile));
+        StringAssert.Contains(error.Message, "第三方认证资料不完整");
+    }
+
+    [TestMethod]
+    public void ImportedRoleCannotRetryInvalidatedAuthenticationAtLaunch()
+    {
+        var profile = Profile(ProfileType.Authlib);
+        profile.AccessToken = "";
+        profile.LoginName = "login";
+        profile.Password = "password";
+        profile.AuthenticationInvalidated = true;
+        var error = Assert.ThrowsExactly<InvalidOperationException>(() => GameLaunchEligibility.EnsureCanEnterLogin(profile));
+        StringAssert.Contains(error.Message, "认证已失效");
     }
 
     [TestMethod]

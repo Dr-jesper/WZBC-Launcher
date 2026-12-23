@@ -7,6 +7,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using PCL.Core.Conduit;
 using PCL.Core.Minecraft.IdentityModel;
 using PCL.Core.Minecraft.Profile.Authentication;
 using PCL.Core.Minecraft.Profile.Models;
@@ -16,6 +17,32 @@ namespace PCL.Core.Test.Minecraft.Authentication;
 [TestClass]
 public sealed class AuthlibProviderTest
 {
+    [TestMethod]
+    public async Task ImportedRoleMustObtainItsOwnTokenBeforeLaunch()
+    {
+        var role = new McProfile
+        {
+            ProfileType = ProfileType.Authlib, ProfileId = "imported", UserName = "Two", Uuid = "profile-two",
+            Server = "https://auth.example.test/api/yggdrasil", LoginName = "user@example.test", Password = "password-test",
+            AccessToken = ""
+        };
+        var selected = new LaunchAccountSnapshot(role);
+        GameLaunchEligibility.EnsureCanEnterLogin(role);
+        Assert.ThrowsExactly<InvalidOperationException>(() => GameLaunchEligibility.EnsureCanStart(role));
+
+        using var client = new HttpClient(new MultiProfileHandler());
+        var provider = new AuthlibProvider(role.Server, () => client);
+        var result = await provider.AuthenticateAsync(new AuthenticationRequest
+        {
+            Username = role.LoginName, Password = role.Password, PreferredProfileId = role.Uuid
+        }, CancellationToken.None);
+        role.Uuid = result.Uuid;
+        role.AccessToken = result.AccessToken;
+        Assert.IsTrue(selected.MatchesIdentity(role));
+        Assert.AreEqual("token-two", role.AccessToken);
+        GameLaunchEligibility.EnsureCanStart(role);
+    }
+
     [TestMethod]
     public async Task PasswordLoginKeepsAllCandidatesAndHonorsPreferredProfile()
     {

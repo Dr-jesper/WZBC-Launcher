@@ -8,6 +8,18 @@ namespace PCL.Core.Conduit;
 /// existing local or third-party admission policies.</summary>
 public static class GameLaunchEligibility
 {
+    // Imported Authlib roles acquire their first token by authenticating for the selected UUID.
+    public static void EnsureCanEnterLogin(McProfile? profile)
+    {
+        if (profile?.ProfileType == ProfileType.Microsoft ||
+            (profile?.ProfileType == ProfileType.Authlib && string.IsNullOrWhiteSpace(profile.AccessToken) &&
+             !string.IsNullOrWhiteSpace(profile.Server) && !string.IsNullOrWhiteSpace(profile.LoginName) &&
+             !string.IsNullOrWhiteSpace(profile.Password)))
+            EnsureCanStartPrecheck(profile);
+        else
+            EnsureCanStart(profile);
+    }
+
     /// <summary>Runs before authentication. Expiry is deliberately not checked here so the
     /// login loader can refresh an expired session; <see cref="EnsureCanStart"/> runs after it.</summary>
     public static void EnsureCanStartPrecheck(McProfile? profile)

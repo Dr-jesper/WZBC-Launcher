@@ -152,11 +152,7 @@ public static class ModLaunch
     private static void PrecheckLoginAccount()
     {
         var profile = ProfileService.Current;
-        // The Microsoft loader must be able to renew an expired session.
-        if (profile?.ProfileType == ProfileType.Microsoft)
-            GameLaunchEligibility.EnsureCanStartPrecheck(profile);
-        else
-            GameLaunchEligibility.EnsureCanStart(profile);
+        GameLaunchEligibility.EnsureCanEnterLogin(profile);
         EnsureLaunchContext(profile, authenticated: false);
     }
 
@@ -167,7 +163,7 @@ public static class ModLaunch
         EnsureLaunchContext(profile, authenticated);
     }
 
-    private static void EnsureLaunchContext(McProfile profile, bool authenticated)
+    private static void EnsureLaunchContext(McProfile? profile, bool authenticated)
     {
         var snapshot = authenticated ? _launchAuthenticatedAccount : _launchSelectedAccount;
         if (snapshot is null || !snapshot.MatchesIdentity(profile) ||

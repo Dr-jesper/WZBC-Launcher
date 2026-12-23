@@ -18,7 +18,7 @@ public partial class ProfileService
             (result.ProfileType != ProfileType.Microsoft ||
              LaunchAccountSnapshot.NormalizeUuid(existing.Uuid) != LaunchAccountSnapshot.NormalizeUuid(result.Uuid)))
             throw new IdentityModelAuthenticationException("account_mismatch",
-                "The authorized Microsoft account differs from the selected account. Add it separately instead of replacing the selected profile.");
+                "本次授权的微软账号与当前角色不匹配。请使用原账号重新登录，或单独添加新账号。");
     }
 
     internal static bool MatchesExistingAuthentication(ProfileType type, AuthenticationRequest request, McProfile? existing)

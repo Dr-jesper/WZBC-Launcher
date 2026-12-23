@@ -89,6 +89,7 @@ public sealed class ProfileSessionCacheTest
         catch (PCL.Core.Minecraft.IdentityModel.IdentityModelAuthenticationException error)
         {
             Assert.AreEqual("account_mismatch", error.Error);
+            StringAssert.Contains(error.Message, "请使用原账号重新登录");
             Assert.AreEqual("account-a", existing.ProfileId);
             Assert.AreEqual("cached-session-test", existing.AccessToken);
         }

@@ -102,7 +102,7 @@ public sealed class MicrosoftProviderTest
             AccessToken = "expired", RefreshToken = refreshToken, ExpiresAt = DateTimeOffset.UtcNow.AddHours(-1)
         };
         var request = new AuthenticationRequest { ExpectedProfileId = profile.ProfileId };
-        GameLaunchEligibility.EnsureCanStartPrecheck(profile);
+        GameLaunchEligibility.EnsureCanEnterLogin(profile);
         Assert.IsFalse(ProfileService.CanReuseCachedSession(ProfileType.Microsoft, request, profile, DateTimeOffset.UtcNow));
         Assert.ThrowsExactly<InvalidOperationException>(() => GameLaunchEligibility.EnsureCanStart(profile));
         var (result, reuseExisting) = await ProfileService.RefreshExistingAsync(
