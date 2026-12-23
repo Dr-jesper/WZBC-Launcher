@@ -20,6 +20,18 @@ public sealed class GameLaunchEligibilityTest
         var source = reader.ReadToEnd().Replace("\r\n", "\n");
         StringAssert.Contains(source, "private static void McLaunchPrecheck()\n    {\n        GameLaunchEligibility.EnsureCanStartPrecheck(ProfileService.Current);");
         StringAssert.Contains(source, "private static void EnsureLaunchAccount(bool authenticated)\n    {\n        var profile = ProfileService.Current;\n        GameLaunchEligibility.EnsureCanStart(profile);");
+        StringAssert.Contains(source, "if (profile?.ProfileType == ProfileType.Microsoft)\n            GameLaunchEligibility.EnsureCanStartPrecheck(profile);");
+        StringAssert.Contains(source, "EnsureLaunchContext(profile, authenticated: false);");
+        StringAssert.Contains(source, "EnsureLaunchContext(profile, authenticated);");
+        StringAssert.Contains(source, "LaunchAccountPolicy.Evaluate(profile, GetLaunchAccountRules())");
+        var login = source[source.IndexOf("private static void McLoginStart(", StringComparison.Ordinal)..];
+        var load = login.IndexOf("loader.WaitForExit(data.input, mcLoginLoader, true);", StringComparison.Ordinal);
+        Assert.IsTrue(load > 0);
+        StringAssert.Contains(login[..load], "PrecheckLoginAccount();");
+        Assert.IsFalse(login[..load].Contains("EnsureLaunchAccount(", StringComparison.Ordinal));
+        var capture = login.IndexOf("_launchAuthenticatedAccount = new LaunchAccountSnapshot(", StringComparison.Ordinal);
+        Assert.IsTrue(capture > load);
+        StringAssert.Contains(login[load..capture], "EnsureLaunchAccount(authenticated: false);");
         StringAssert.Contains(source, "private static void McLaunchCustom(ModLoader.LoaderTask<int, int> loader)\n    {\n        EnsureLaunchAccount(authenticated: true);");
         StringAssert.Contains(source, "private static void McLaunchRun(ModLoader.LoaderTask<int, Process> loader)\n    {\n        EnsureLaunchAccount(authenticated: true);");
         Assert.IsTrue(source.IndexOf("McLaunchPrecheck();", StringComparison.Ordinal) <
@@ -90,13 +102,28 @@ public sealed class GameLaunchEligibilityTest
     }
 
     [TestMethod]
-    public void PrecheckAdmitsExpiredMicrosoftSessionSoLoaderCanRefresh()
+    public void PrecheckDoesNotOverrideInstanceRulesOrAllowAccountSwitch()
     {
         var expired = Profile(ProfileType.Microsoft);
         expired.ExpiresAt = DateTimeOffset.UtcNow.AddHours(-1);
-        expired.AccessToken = "";
+        var selected = new LaunchAccountSnapshot(expired);
         GameLaunchEligibility.EnsureCanStartPrecheck(expired);
+        Assert.AreEqual(LaunchAccountRejection.RequireThirdParty,
+            LaunchAccountPolicy.Evaluate(expired, new(InstanceRequirement: 2)));
+        var other = expired.Clone();
+        other.Uuid = "22222222222222222222222222222222";
+        Assert.IsFalse(selected.MatchesIdentity(other));
         AssertReason(expired, "会话已过期");
+    }
+
+    [TestMethod]
+    public void MissingAccessTokenRequiresAuthenticationEvenWithFutureExpiry()
+    {
+        var profile = Profile(ProfileType.Microsoft);
+        profile.AccessToken = "";
+        profile.ExpiresAt = DateTimeOffset.UtcNow.AddHours(1);
+        GameLaunchEligibility.EnsureCanStartPrecheck(profile);
+        AssertReason(profile, "会话已过期");
     }
 
     [TestMethod]

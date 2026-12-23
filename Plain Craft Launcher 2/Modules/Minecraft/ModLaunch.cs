@@ -149,10 +149,26 @@ public static class ModLaunch
         _ => Lang.Text("Minecraft.Launch.Precheck." + rejection)
     };
 
+    private static void PrecheckLoginAccount()
+    {
+        var profile = ProfileService.Current;
+        // The Microsoft loader must be able to renew an expired session.
+        if (profile?.ProfileType == ProfileType.Microsoft)
+            GameLaunchEligibility.EnsureCanStartPrecheck(profile);
+        else
+            GameLaunchEligibility.EnsureCanStart(profile);
+        EnsureLaunchContext(profile, authenticated: false);
+    }
+
     private static void EnsureLaunchAccount(bool authenticated)
     {
         var profile = ProfileService.Current;
         GameLaunchEligibility.EnsureCanStart(profile);
+        EnsureLaunchContext(profile, authenticated);
+    }
+
+    private static void EnsureLaunchContext(McProfile profile, bool authenticated)
+    {
         var snapshot = authenticated ? _launchAuthenticatedAccount : _launchSelectedAccount;
         if (snapshot is null || !snapshot.MatchesIdentity(profile) ||
             _launchInstancePath != ModInstanceList.McMcInstanceSelected?.PathInstance ||
@@ -615,7 +631,7 @@ public static class ModLaunch
     private static void McLoginStart(ModLoader.LoaderTask<McLoginData, McLoginResult> data)
     {
         ModBase.Log("[Profile] 开始加载选定档案");
-        EnsureLaunchAccount(authenticated: false);
+        PrecheckLoginAccount();
         if (data.input.ProfileId != ProfileService.Current?.ProfileId)
             throw new InvalidOperationException(Lang.Text("Minecraft.Launch.Precheck.AccountChanged"));
         // 校验登录信息

@@ -89,6 +89,42 @@ public sealed class MicrosoftProviderTest
     }
 
     [TestMethod]
+    [DataRow("old-refresh")]
+    [DataRow("")]
+    public async Task ExpiredLaunchRequiresVerifiedRenewalOrInteractiveLogin(string refreshToken)
+    {
+        using var handler = new AuthHandler();
+        using var client = new HttpClient(handler);
+        var provider = new MicrosoftProvider(ClientId, () => client);
+        var profile = new McProfile
+        {
+            ProfileType = ProfileType.Microsoft, ProfileId = "selected", Uuid = "player-id", UserName = "Player",
+            AccessToken = "expired", RefreshToken = refreshToken, ExpiresAt = DateTimeOffset.UtcNow.AddHours(-1)
+        };
+        var request = new AuthenticationRequest { ExpectedProfileId = profile.ProfileId };
+        GameLaunchEligibility.EnsureCanStartPrecheck(profile);
+        Assert.IsFalse(ProfileService.CanReuseCachedSession(ProfileType.Microsoft, request, profile, DateTimeOffset.UtcNow));
+        Assert.ThrowsExactly<InvalidOperationException>(() => GameLaunchEligibility.EnsureCanStart(profile));
+        var (result, reuseExisting) = await ProfileService.RefreshExistingAsync(
+            provider, ProfileType.Microsoft, request, profile, CancellationToken.None);
+        Assert.IsFalse(reuseExisting);
+        if (refreshToken.Length == 0)
+        {
+            Assert.IsNull(result);
+            Assert.IsTrue(profile.AuthenticationInvalidated);
+            Assert.ThrowsExactly<InvalidOperationException>(() => GameLaunchEligibility.EnsureCanStart(profile));
+            return;
+        }
+        Assert.IsNotNull(result);
+        CollectionAssert.Contains(handler.Requests, "/entitlements/mcstore");
+        CollectionAssert.Contains(handler.Requests, "/minecraft/profile");
+        ProfileService.EnsureSelectedMicrosoftIdentity(profile, result);
+        profile.AccessToken = result.AccessToken;
+        profile.ExpiresAt = result.ExpiresAt;
+        GameLaunchEligibility.EnsureCanStart(profile);
+    }
+
+    [TestMethod]
     public async Task InvalidRefreshGrantDoesNotFallBackToOfflineIdentity()
     {
         using var handler = new AuthHandler { TokenError = "invalid_grant" };
