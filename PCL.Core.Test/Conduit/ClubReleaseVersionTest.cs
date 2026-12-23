@@ -10,7 +10,7 @@ public sealed class ClubReleaseVersionTest
     [TestMethod]
     public void CurrentFormalReleaseStartsAboveLegacyClubBaseline()
     {
-        Assert.AreEqual("v1.3.0", ClubRelease.CurrentTag);
+        Assert.AreEqual("v1.3.1", ClubRelease.CurrentTag);
         Assert.AreEqual("zyf", ClubRelease.CurrentCodename);
 
         var formal = new ClubRelease("v1.1.0", "formal", "", "");
@@ -27,13 +27,14 @@ public sealed class ClubReleaseVersionTest
     [TestMethod]
     public void FormalSeriesUsesSemVerOrdering()
     {
-        Assert.IsTrue(new ClubRelease("v1.3.1", "patch", "", "")
+        Assert.IsTrue(new ClubRelease("v1.3.2", "patch", "", "")
             .IsNewerThan(ClubRelease.CurrentTag));
+        Assert.IsFalse(new ClubRelease("v1.3.0", "previous", "", "").IsNewerThan(ClubRelease.CurrentTag));
         Assert.IsFalse(new ClubRelease("v1.2.0-wzbc.4", "last preview", "", "")
             .IsNewerThan(ClubRelease.CurrentTag));
-        Assert.IsFalse(new ClubRelease("v1.3.0-rc.1", "rc", "", "")
+        Assert.IsFalse(new ClubRelease("v1.3.1-rc.1", "rc", "", "")
             .IsNewerThan(ClubRelease.CurrentTag));
-        Assert.IsFalse(new ClubRelease("v1.3.0", "current", "", "")
+        Assert.IsFalse(new ClubRelease("v1.3.1", "current", "", "")
             .IsNewerThan(ClubRelease.CurrentTag));
         Assert.IsTrue(new ClubRelease("v1.4.0-rc.1", "rc", "", "")
             .IsNewerThan(ClubRelease.CurrentTag));

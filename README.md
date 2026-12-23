@@ -89,7 +89,11 @@
 
 ## 下载与使用
 
-1. 从 [Releases](https://github.com/Dr-jesper/WZBC-Launcher/releases) 下载 `WZBC-Launcher-win-x64.zip`。
+**macOS（Apple 芯片）** 不受这两个登录问题影响，无需更新。首次安装请下载 [v1.3.0 的 WZBC-Launcher-macos-arm64.zip](https://github.com/Dr-jesper/WZBC-Launcher/releases/download/v1.3.0/WZBC-Launcher-macos-arm64.zip)。
+
+**Windows x64 最新正式版 v1.3.1** 修复了微软会话过期后无法自动续期，以及从皮肤站导入角色后首次启动失败的问题。
+
+1. 从 [Windows v1.3.1 发布页](https://github.com/Dr-jesper/WZBC-Launcher/releases/tag/v1.3.1) 下载 `WZBC-Launcher-win-x64-v1.3.1.zip`。
 2. 解压后运行 `WZBC-Launcher-win-x64.exe`。启动器已包含 .NET 运行时，运行 Minecraft 仍需要 Java。
 3. 登录 Microsoft 账号，或添加皮肤站账号、离线角色；准备好游戏实例后，在“启动后前往”中选择服务器并启动游戏。
 

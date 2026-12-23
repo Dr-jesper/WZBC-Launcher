@@ -5,10 +5,14 @@ param(
     [string]$Dotnet = 'dotnet',
     [string]$OutputRoot = 'artifacts/wzbc',
     [string]$EnvFile = '.env',
+    [string]$ReleaseTag = '',
     [switch]$BuildOnly
 )
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
+if ($ReleaseTag) {
+    $identity = & (Join-Path $PSScriptRoot 'Get-BuildIdentity.ps1') -Architecture $Architecture -Configuration $Configuration -ReleaseTag $ReleaseTag
+}
 $buildEnvironment = Join-Path $PSScriptRoot 'BuildEnvironment.ps1'
 . $buildEnvironment
 $output = Join-Path (Join-Path $repo $OutputRoot) "win-$($Architecture.ToLowerInvariant())"
@@ -67,7 +71,8 @@ try {
         Write-Host "Build verified; no distribution archive created: $output"
         return
     }
-    $archive = Join-Path (Split-Path $output) "$name.zip"
+    $archiveStem = if ($ReleaseTag) { $identity.ArchiveStem } else { $name }
+    $archive = Join-Path (Split-Path $output) "$archiveStem.zip"
     # Package only distribution files, never runtime-created profiles, caches or logs.
     $packageNames = @("$name.exe", 'LICENSE', 'LICENCE', 'BUILD.md', 'PENDING.md', 'BUILD-INFO.txt',
         'PRIVACY.md', 'SECURITY.md', 'LICENSING.md', 'TERMS.md')

@@ -89,7 +89,11 @@ All launch paths (the home page, instance list, server cards, exported launch sc
 
 ## Download and use
 
-1. Download `WZBC-Launcher-win-x64.zip` from [Releases](https://github.com/Dr-jesper/WZBC-Launcher/releases).
+**macOS (Apple silicon)** is unaffected and needs no update. For a new installation, download [WZBC-Launcher-macos-arm64.zip from v1.3.0](https://github.com/Dr-jesper/WZBC-Launcher/releases/download/v1.3.0/WZBC-Launcher-macos-arm64.zip).
+
+**Windows x64 v1.3.1** is the latest stable Windows release. It fixes automatic renewal of expired Microsoft sessions and the first launch with a profile imported from a skin server.
+
+1. Download `WZBC-Launcher-win-x64-v1.3.1.zip` from the [Windows v1.3.1 release page](https://github.com/Dr-jesper/WZBC-Launcher/releases/tag/v1.3.1).
 2. Extract it and run `WZBC-Launcher-win-x64.exe`. The .NET runtime is included; Minecraft itself still requires Java.
 3. Sign in with a Microsoft account, or add a skin-site account or offline profile. Once an instance is set up, choose a server under "Launch to" and start the game.
 

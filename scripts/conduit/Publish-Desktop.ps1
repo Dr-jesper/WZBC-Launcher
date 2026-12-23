@@ -21,7 +21,7 @@ if ($RuntimeIdentifier -eq 'osx-arm64') {
 if (Test-Path -LiteralPath $output) { throw 'Candidate output already exists; use a new output root (the build root may be reused for B07).' }
 $report = Assert-ConduitTaskPath (Join-Path $build 'reports')
 $null = New-Item -ItemType Directory -Path $build,$output,$report -Force
-$identity = & (Join-Path $PSScriptRoot 'Get-BuildIdentity.ps1') -RuntimeIdentifier $RuntimeIdentifier -Configuration $Configuration -BuildSuffix $BuildSuffix -ReleaseTag $ReleaseTag -Prerelease:$Prerelease
+$identity = & (Join-Path $PSScriptRoot 'Get-BuildIdentity.ps1') -Desktop -RuntimeIdentifier $RuntimeIdentifier -Configuration $Configuration -BuildSuffix $BuildSuffix -ReleaseTag $ReleaseTag -Prerelease:$Prerelease
 $entry = Join-Path $repo 'src/SHOU.Launcher.Desktop/SHOU.Launcher.Desktop.csproj'
 $onefile = $RuntimeIdentifier.StartsWith('win-', [StringComparison]::Ordinal)
 $props = @('-p:UseArtifactsOutput=true', "-p:ArtifactsPath=$build", "-p:Configuration=$Configuration", "-p:RuntimeIdentifier=$RuntimeIdentifier", '-p:SelfContained=true', '-p:UseSharedCompilation=false', "-p:PublishSingleFile=$($onefile.ToString().ToLowerInvariant())", "-p:IncludeNativeLibrariesForSelfExtract=$($onefile.ToString().ToLowerInvariant())", '-p:PublishTrimmed=false','-p:PublishAot=false','-p:UseAppHost=true')

@@ -5,7 +5,8 @@ param(
     [ValidateSet('Beta', 'Release', 'CI')][string]$Configuration = 'Beta',
     [string]$BuildSuffix = '',
     [string]$ReleaseTag = '',
-    [switch]$Prerelease
+    [switch]$Prerelease,
+    [switch]$Desktop
 )
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
@@ -19,6 +20,13 @@ if ($metadata.PSObject.Properties['codename'] -and $metadata.codename -cne $code
 $declaredBase = ($declaredVersion -split '-', 2)[0]
 if ($version -notmatch '^\d+\.\d+\.\d+$' -or $version -ne $declaredBase) {
     throw 'metadata.json and ClubRelease.CurrentVersion must contain the same numeric version.'
+}
+if ($Desktop) {
+    # Avalonia releases can lag a WPF-only hotfix.
+    [xml]$props = Get-Content -LiteralPath (Join-Path $repo 'Directory.Build.props') -Raw
+    $version = [string]$props.SelectSingleNode('/Project/PropertyGroup/Version').InnerText
+    if ($version -notmatch '^\d+\.\d+\.\d+$') { throw 'Invalid Desktop version in Directory.Build.props.' }
+    $declaredVersion = $version
 }
 $commit = git -C $repo rev-parse HEAD
 if ($LASTEXITCODE -ne 0) { throw 'Cannot resolve source commit.' }

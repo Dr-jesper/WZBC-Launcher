@@ -67,6 +67,14 @@ def main():
             identity = json.loads(result.stdout.lstrip('\ufeff'))
             assert identity['Version'] == '1.6.0' and identity['Codename'] == 'xb' and identity['Label'] == tag
 
+    # The WPF tag must not label an older Avalonia build as a new Desktop release.
+    stable = out / 'stable-on-main'
+    (stable / 'Directory.Build.props').write_text('<Project><PropertyGroup><Version>1.5.0</Version></PropertyGroup></Project>')
+    desktop = [pwsh, '-NoProfile', '-File', stable / 'scripts/conduit/Get-BuildIdentity.ps1',
+               '-Desktop', '-RuntimeIdentifier', 'osx-arm64', '-Configuration', 'Release']
+    assert '1.5.0' in check(desktop, 'desktop-independent-version').stdout
+    check(desktop + ['-ReleaseTag', 'v1.6.0'], 'desktop-rejects-wpf-tag', 'matching version tag')
+
     source = '1' * 40; native = repo / 'src/SHOU.Launcher.Desktop/Native/MacOS'
     manifest = json.loads((native / 'frozen-arm64-v1/manifest.json').read_text())
     baseline = out / 'package-baseline'; baseline.mkdir(); (baseline / 'dist').mkdir()

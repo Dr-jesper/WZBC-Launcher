@@ -1,6 +1,6 @@
 # 当前限制与待完成事项
 
-更新：2026-12-21。当前版本 v1.3.0（正式版）。本清单不以编译、模拟服务测试替代真实环境验收。
+更新：2026-12-24。Windows v1.3.1 正式版修复了微软会话过期后的自动续期和皮肤站导入角色的首次启动。macOS 不受影响，无需更新，继续使用 [v1.3.0 的 WZBC-Launcher-macos-arm64.zip](https://github.com/Dr-jesper/WZBC-Launcher/releases/download/v1.3.0/WZBC-Launcher-macos-arm64.zip)。本清单不以编译、模拟服务测试替代真实环境验收。
 
 | 事项 | 当前状态与完成条件 |
 | --- | --- |
